@@ -38,8 +38,8 @@ async def test_demo_sessions_only_cover_real_classes_that_already_happened(db_se
 async def test_full_demo_seed_runs_twice_without_duplicates(db_session):
     from app.services.demo_data import seed_demo_data
 
-    first = await seed_demo_data(db_session)
-    second = await seed_demo_data(db_session)
+    first = await seed_demo_data(db_session, club_id=1)
+    second = await seed_demo_data(db_session, club_id=1)
 
     assert first == second
     assert first["payments"] == first["members"] == 8

@@ -4,11 +4,11 @@ from sqlalchemy import Date, Enum, ForeignKey, JSON, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.base import TimestampMixin
+from app.models.base import TenantMixin, TimestampMixin
 from app.models.enums import SessionStatus
 
 
-class Session(TimestampMixin, Base):
+class Session(TenantMixin, TimestampMixin, Base):
     __tablename__ = "sessions"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_or_staff_user, get_current_admin_user, get_current_user
+from app.api.deps import get_current_admin_or_staff_user, get_current_admin_user, get_current_user, get_gym
 from app.db import get_db_session
 from app.services.audit import record_audit
 from app.models import AppUser, Enrollment, ScheduleTemplate, Session
@@ -19,7 +19,8 @@ from app.schemas.schedule import (
 )
 from app.services.catalog import sync_official_timetable
 
-router = APIRouter(prefix="/schedule", tags=["schedule"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/schedule", tags=["schedule"], dependencies=[Depends(get_gym)])
 
 
 @router.get("/templates", response_model=list[ScheduleTemplateResponse])

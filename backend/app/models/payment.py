@@ -5,11 +5,11 @@ from sqlalchemy import Date, Enum, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.base import TimestampMixin
+from app.models.base import TenantMixin, TimestampMixin
 from app.models.enums import PaymentKind, PaymentMethod
 
 
-class Payment(TimestampMixin, Base):
+class Payment(TenantMixin, TimestampMixin, Base):
     """A membership fee actually collected at the desk (new registration or renewal)."""
 
     __tablename__ = "payments"

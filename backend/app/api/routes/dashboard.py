@@ -4,14 +4,15 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_gym
 from app.core.timeutils import gym_day_bounds_utc, gym_today
 from app.db import get_db_session
 from app.models import AppUser
 from app.models import CheckIn, Member, ScheduleTemplate, Session
 from app.schemas.dashboard import ActiveMemberResponse, DashboardStatsResponse, RecentActivityResponse
 
-router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/dashboard", tags=["dashboard"], dependencies=[Depends(get_gym)])
 
 # A visit nobody checked out of is closed after this long (and never past the day's end).
 STALE_VISIT_LENGTH = timedelta(hours=2)

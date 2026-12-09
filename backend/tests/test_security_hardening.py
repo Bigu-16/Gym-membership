@@ -30,8 +30,8 @@ async def real_client(session_factory) -> AsyncIterator[AsyncClient]:
 
     async with session_factory() as db:
         db.add_all([
-            AppUser(full_name="Desk Admin", email="admin@nt.test", password_hash=hash_password(PASSWORD), role=UserRole.admin),
-            AppUser(full_name="Desk Staff", email="staff@nt.test", password_hash=hash_password(PASSWORD), role=UserRole.staff),
+            AppUser(full_name="Desk Admin", email="admin@nt.test", password_hash=hash_password(PASSWORD), role=UserRole.admin, club_id=1),
+            AppUser(full_name="Desk Staff", email="staff@nt.test", password_hash=hash_password(PASSWORD), role=UserRole.staff, club_id=1),
         ])
         await db.commit()
 

@@ -147,8 +147,9 @@ async def queue_expiry_reminders(session: AsyncSession, today: date | None = Non
     )
     now = datetime.now(UTC)
 
-    by_email: dict[str, list[DueReminder]] = defaultdict(list)
-    greeting: dict[str, str] = {}
+    # One email per address per gym: a parent with kids at two gyms gets each gym's own reminder.
+    by_email: dict[tuple[int, str], list[DueReminder]] = defaultdict(list)
+    greeting: dict[tuple[int, str], str] = {}
     other_jobs = no_contact = 0
     email_ready = channel_available(NotificationChannel.email)
 
@@ -157,7 +158,7 @@ async def queue_expiry_reminders(session: AsyncSession, today: date | None = Non
         family = families.get(member.family_id) if member.family_id else None
         email = member.email or (family.parent_email if family else None)
         if email and email_ready:
-            key = email.lower()
+            key = (member.club_id, email.lower())
             by_email[key].append(item)
             greeting.setdefault(key, family.parent_name if family and not member.email else member.name)
 
@@ -167,6 +168,7 @@ async def queue_expiry_reminders(session: AsyncSession, today: date | None = Non
             message = build_expiry_email(member.name, [item])
             session.add(
                 NotificationJob(
+                    club_id=member.club_id,
                     member_id=member.id,
                     notification_type=NotificationType.membership_expiry,
                     channel=channel,
@@ -182,10 +184,11 @@ async def queue_expiry_reminders(session: AsyncSession, today: date | None = Non
         if not (email and email_ready) and not sent_elsewhere:
             no_contact += 1
 
-    for email, items in by_email.items():
-        message = build_expiry_email(greeting[email], items)
+    for (club_id, email), items in by_email.items():
+        message = build_expiry_email(greeting[(club_id, email)], items)
         session.add(
             NotificationJob(
+                club_id=club_id,
                 member_id=items[0].member.id,
                 notification_type=NotificationType.membership_expiry,
                 channel=NotificationChannel.email,

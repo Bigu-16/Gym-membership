@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_user, get_current_user
+from app.api.deps import get_current_admin_user, get_current_user, get_gym
 from app.core.timeutils import gym_today
 from app.db import get_db_session
 from app.services.audit import record_audit
@@ -13,7 +13,8 @@ from app.models import Enrollment, Member, ScheduleTemplate, Session
 from app.schemas.enrollment import EnrollmentCreate, EnrollmentResponse
 from app.tasks.notifications import queue_class_enrollment_confirmation
 
-router = APIRouter(prefix="/enrollments", tags=["enrollments"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/enrollments", tags=["enrollments"], dependencies=[Depends(get_gym)])
 logger = logging.getLogger(__name__)
 
 

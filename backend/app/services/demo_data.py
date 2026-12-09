@@ -60,7 +60,7 @@ async def get_or_create(session: AsyncSession, model, lookup: dict, defaults: di
     return item
 
 
-async def seed_users(session: AsyncSession) -> None:
+async def seed_users(session: AsyncSession, club_id: int) -> None:
     await get_or_create(
         session,
         AppUser,
@@ -70,6 +70,7 @@ async def seed_users(session: AsyncSession) -> None:
             "password_hash": hash_password(ADMIN_PASSWORD),
             "role": UserRole.admin,
             "is_active": True,
+            "club_id": club_id,
         },
     )
     await get_or_create(
@@ -81,6 +82,7 @@ async def seed_users(session: AsyncSession) -> None:
             "password_hash": hash_password(STAFF_PASSWORD),
             "role": UserRole.staff,
             "is_active": True,
+            "club_id": club_id,
         },
     )
 
@@ -335,8 +337,8 @@ async def seed_notifications(session: AsyncSession, members: dict[str, Member]) 
                 setattr(existing, key, value)
 
 
-async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
-    await seed_users(session)
+async def seed_demo_data(session: AsyncSession, club_id: int) -> dict[str, int]:
+    await seed_users(session, club_id)
     await retire_legacy_demo_data(session)
     plans = await seed_plans(session)
     templates, _ = await seed_schedule(session)
@@ -348,7 +350,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
     await session.commit()
 
     return {
-        "users": await count_rows(session, AppUser),
+        "users": await session.scalar(select(func.count(AppUser.id)).where(AppUser.club_id == club_id)) or 0,
         "plans": await count_rows(session, MembershipPlan),
         "members": await count_rows(session, Member),
         "schedule_templates": await count_rows(session, ScheduleTemplate),

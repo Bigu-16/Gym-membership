@@ -4,11 +4,11 @@ from sqlalchemy import DateTime, Enum, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.base import TimestampMixin
+from app.models.base import TenantMixin, TimestampMixin
 from app.models.enums import AnnouncementStatus
 
 
-class Announcement(TimestampMixin, Base):
+class Announcement(TenantMixin, TimestampMixin, Base):
     __tablename__ = "announcements"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)

@@ -5,7 +5,7 @@ from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_user, get_current_user
+from app.api.deps import get_current_admin_user, get_current_user, get_gym
 from app.db import get_db_session
 from app.models import Announcement, AppUser, NotificationJob
 from app.models.enums import NotificationChannel, NotificationStatus, NotificationType
@@ -21,7 +21,8 @@ from app.services.messaging.base import RenderedMessage
 from app.services.messaging.registry import channel_available, get_adapter
 from app.services.reminders import CENTER_NAME, members_missing_email
 
-router = APIRouter(prefix="/notifications", tags=["notifications"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/notifications", tags=["notifications"], dependencies=[Depends(get_gym)])
 
 
 @router.get("/jobs", response_model=list[NotificationJobResponse])

@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.core.config import settings
+from app.core.tenancy import TenantError
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -81,6 +82,13 @@ async def request_context(request: Request, call_next):
     if settings.is_production:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
+
+
+@app.exception_handler(TenantError)
+async def tenant_error(request: Request, exc: TenantError) -> JSONResponse:
+    """Anything that would cross from one gym into another is answered as if it does not exist."""
+    logger.warning("Blocked cross-tenant access %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(status_code=404, content={"detail": "Not found"})
 
 
 app.include_router(api_router, prefix=settings.api_v1_prefix)

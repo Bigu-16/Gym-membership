@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_or_staff_user, get_current_user
+from app.api.deps import get_current_admin_or_staff_user, get_current_user, get_gym
 from app.core.timeutils import gym_today
 from app.db import get_db_session
 from app.services.audit import record_audit
@@ -13,7 +13,8 @@ from app.models import AppUser
 from app.models import CheckIn, Member
 from app.schemas.check_in import CheckInCreate, CheckInResponse, CheckOutRequest
 
-router = APIRouter(prefix="/check-ins", tags=["check-ins"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/check-ins", tags=["check-ins"], dependencies=[Depends(get_gym)])
 
 
 @router.get("/", response_model=list[CheckInResponse])

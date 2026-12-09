@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_user, get_current_user
+from app.api.deps import get_current_admin_user, get_current_user, get_gym
 from app.core.config import settings
 from app.db import get_db_session
 from app.models import AppUser
@@ -58,7 +58,7 @@ async def daily_reminders(
         if actor.role != UserRole.admin:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
-    result = await run_daily_reminders()
+    result = await run_daily_reminders(actor.club_id if actor is not None else None)
     if actor is not None:
         record_audit(db, actor, "reminders_sent", "settings", None, f"Sent due expiry reminders: {result['emails_queued']} email(s)")
         await db.commit()
@@ -82,12 +82,13 @@ async def trigger_process_notification_jobs(
 @router.post("/seed-demo-data", status_code=status.HTTP_200_OK)
 async def seed_demo_data_endpoint(
     db: AsyncSession = Depends(get_db_session),
-    _: AppUser = Depends(get_current_admin_user),
+    admin: AppUser = Depends(get_current_admin_user),
+    club=Depends(get_gym),
 ) -> dict:
     if not settings.allows_development_endpoints:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 
-    counts = await seed_demo_data(db)
+    counts = await seed_demo_data(db, club_id=club.id)
     return {
         "status": "seeded",
         "counts": counts,

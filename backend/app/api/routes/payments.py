@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_or_staff_user, get_current_user
+from app.api.deps import get_current_admin_or_staff_user, get_current_user, get_gym
 from app.core.timeutils import gym_today
 from app.db import get_db_session
 from app.services.audit import record_audit
@@ -10,7 +10,8 @@ from app.models import AppUser, Member, Payment
 from app.schemas.payment import PaymentCreate, PaymentResponse
 from app.services.memberships import get_plan_or_404
 
-router = APIRouter(prefix="/payments", tags=["payments"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/payments", tags=["payments"], dependencies=[Depends(get_gym)])
 
 
 @router.get("/", response_model=list[PaymentResponse])

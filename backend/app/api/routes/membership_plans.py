@@ -2,14 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin_user, get_current_user
+from app.api.deps import get_current_admin_user, get_current_user, get_gym
 from app.db import get_db_session
 from app.services.audit import record_audit
 from app.models import AppUser, Member, MembershipPlan
 from app.schemas.membership_plan import MembershipPlanCreate, MembershipPlanResponse, MembershipPlanUpdate
 from app.services.catalog import sync_official_packages
 
-router = APIRouter(prefix="/plans", tags=["plans"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/plans", tags=["plans"], dependencies=[Depends(get_gym)])
 
 
 @router.get("/", response_model=list[MembershipPlanResponse])

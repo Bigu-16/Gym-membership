@@ -140,6 +140,8 @@ def normalize_database_url(url: str) -> str:
         normalized = "postgresql://" + normalized.removeprefix("postgres://")
     if normalized.startswith("postgresql://"):
         normalized = "postgresql+asyncpg://" + normalized.removeprefix("postgresql://")
+    if not normalized.startswith("postgresql"):
+        return normalized  # e.g. a local sqlite+aiosqlite:///./dev.db file
 
     parts = urlsplit(normalized)
     query = dict(parse_qsl(parts.query, keep_blank_values=True))

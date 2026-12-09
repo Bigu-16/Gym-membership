@@ -17,9 +17,10 @@ async def list_audit_logs(
     actor_user_id: int | None = None,
     limit: int = Query(default=200, ge=1, le=1000),
     db: AsyncSession = Depends(get_db_session),
-    _: AppUser = Depends(get_current_admin_user),
+    admin: AppUser = Depends(get_current_admin_user),
 ) -> list[AuditLogResponse]:
-    stmt = select(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)
+    # Only this gym's own activity.
+    stmt = select(AuditLog).where(AuditLog.club_id == admin.club_id).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)
     if entity_type:
         stmt = stmt.where(AuditLog.entity_type == entity_type)
     if action:

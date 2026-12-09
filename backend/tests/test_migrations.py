@@ -58,8 +58,17 @@ def test_official_catalog_migration_loads_once_and_keeps_existing_rows():
     module = util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
+    # The schema as it was then: these tables had no tenant yet, so club_id may be empty here.
+    from sqlalchemy import MetaData
+
+    from app.models import Club
+
+    then = MetaData()
+    Club.__table__.to_metadata(then)
+    for table in (ScheduleTemplate.__table__, MembershipPlan.__table__):
+        table.to_metadata(then).c.club_id.nullable = True
     engine = create_engine("sqlite://")
-    Base.metadata.create_all(engine)
+    then.create_all(engine)
     with engine.begin() as conn:
         # A class the center already had (same slot written differently) and an old plan.
         conn.execute(insert(ScheduleTemplate).values(title="Kids Taekwondo", type="group", days=["Monday", "Wednesday", "Friday"], time="4:00 PM - 5:00 PM", capacity=20))
@@ -82,3 +91,19 @@ def test_freeze_migration_sql():
     assert "ADD COLUMN frozen_since DATE" in sql
     assert "ADD COLUMN freeze_until DATE" in sql
     assert "UPDATE members SET frozen_since = CURRENT_DATE WHERE is_frozen" in sql
+
+
+def test_tenant_separation_migration_keeps_all_gym_data():
+    sql = render_migration_sql("20261123_0010_separate_gym_tenants.py")
+    assert "ALTER TABLE clubs ADD COLUMN kind" in sql
+    assert "SET name = 'N & T Center', kind = 'gym'" in sql
+    for table in ("members", "families", "payments", "enrollments", "sessions", "check_ins", "membership_plans",
+                  "schedule_templates", "notification_jobs", "announcements", "business_profiles"):
+        assert f"ALTER TABLE {table} ADD COLUMN club_id" in sql
+        assert f"UPDATE {table} SET club_id = (SELECT id FROM clubs WHERE kind = 'gym'" in sql
+        assert f"ALTER TABLE {table} ALTER COLUMN club_id SET NOT NULL" in sql
+    assert "UPDATE app_users SET club_id" in sql
+    assert "ALTER TABLE app_users ALTER COLUMN club_id SET NOT NULL" in sql
+    # Only unused taekwondo placeholders are removed; no gym table is dropped or emptied.
+    assert "DROP TABLE" not in sql
+    assert "DELETE FROM members" not in sql and "DELETE FROM payments" not in sql

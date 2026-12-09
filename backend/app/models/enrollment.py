@@ -2,10 +2,10 @@ from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.base import TimestampMixin
+from app.models.base import TenantMixin, TimestampMixin
 
 
-class Enrollment(TimestampMixin, Base):
+class Enrollment(TenantMixin, TimestampMixin, Base):
     __tablename__ = "enrollments"
     __table_args__ = (
         UniqueConstraint("member_id", "template_id", "session_id", name="uq_member_template_session"),

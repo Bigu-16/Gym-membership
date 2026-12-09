@@ -57,8 +57,16 @@ class UserResponse(BaseModel):
     email: str
     role: UserRole
     is_active: bool
+    club_id: int
     created_at: datetime
     updated_at: datetime
+
+
+class MeResponse(UserResponse):
+    """The signed-in account plus its gym, so the web app opens the right app."""
+
+    club_name: str
+    club_kind: str
 
 
 class UserCreateRequest(BaseModel):

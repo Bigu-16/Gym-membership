@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.celery_app import celery_app
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.core.tenancy import all_tenants, bind_tenant
 from app.models import Member, MembershipPlan, NotificationJob
 from app.models.enums import NotificationChannel, NotificationStatus, NotificationType
 from app.services.messaging.base import RenderedMessage
@@ -39,6 +40,7 @@ async def create_member_jobs(
     for channel, recipient in pairs:
         session.add(
             NotificationJob(
+                club_id=member.club_id,
                 member_id=member.id,
                 notification_type=notification_type,
                 channel=channel,
@@ -65,8 +67,18 @@ async def _load_member_and_plan(
     return member, plan
 
 
+def _session(club_id: int | None = None):
+    """Worker session: one tenant when given, otherwise a system job across all tenants."""
+    session = SessionLocal()
+    if club_id is None:
+        all_tenants(session)
+    else:
+        bind_tenant(session, club_id)
+    return session
+
+
 async def _queue_enrollment_confirmation(member_id: int) -> dict[str, int]:
-    async with SessionLocal() as session:
+    async with _session() as session:
         member, plan = await _load_member_and_plan(session, member_id)
         if member is None:
             return {"created_jobs": 0}
@@ -83,7 +95,7 @@ async def _queue_enrollment_confirmation(member_id: int) -> dict[str, int]:
 
 
 async def _queue_class_enrollment_confirmation(member_id: int, class_label: str) -> dict[str, int]:
-    async with SessionLocal() as session:
+    async with _session() as session:
         member, plan = await _load_member_and_plan(session, member_id)
         if member is None:
             return {"created_jobs": 0}
@@ -99,29 +111,32 @@ async def _queue_class_enrollment_confirmation(member_id: int, class_label: str)
     return {"created_jobs": created}
 
 
-async def _queue_membership_expiry_reminders() -> dict[str, int]:
-    async with SessionLocal() as session:
+async def _queue_membership_expiry_reminders(club_id: int | None = None) -> dict[str, int]:
+    async with _session(club_id) as session:
         result = await queue_expiry_reminders(session)
         await session.commit()
     return result
 
 
-async def run_daily_reminders() -> dict[str, int]:
-    """Resume ended freezes, then queue today's due reminders and send them right away (no Celery worker needed)."""
-    async with SessionLocal() as session:
+async def run_daily_reminders(club_id: int | None = None) -> dict[str, int]:
+    """Resume ended freezes, then queue today's due reminders and send them right away (no Celery worker needed).
+
+    The scheduler runs this for every gym (club_id None); an admin runs it for their own gym only.
+    """
+    async with _session(club_id) as session:
         resumed = await release_due_freezes(session)
         await session.commit()
-    queued = await _queue_membership_expiry_reminders()
-    sent = await _process_pending_notification_jobs()
+    queued = await _queue_membership_expiry_reminders(club_id)
+    sent = await _process_pending_notification_jobs(club_id=club_id)
     return {"freezes_resumed": resumed, **queued, **sent}
 
 
-async def _process_pending_notification_jobs(limit: int = 100) -> dict[str, int]:
+async def _process_pending_notification_jobs(limit: int = 100, club_id: int | None = None) -> dict[str, int]:
     now = datetime.now(UTC)
     processed = 0
     failed = 0
 
-    async with SessionLocal() as session:
+    async with _session(club_id) as session:
         result = await session.scalars(
             select(NotificationJob)
             .where(

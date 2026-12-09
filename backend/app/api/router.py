@@ -34,3 +34,15 @@ api_router.include_router(enrollments_router)
 api_router.include_router(check_ins_router)
 api_router.include_router(analytics_router)
 api_router.include_router(tasks_router)
+
+# The taekwondo club app lives under /tkd so its paths never collide with the gym app's.
+from app.api.routes.tkd.attendance import router as tkd_attendance_router  # noqa: E402
+from app.api.routes.tkd.clubs import router as tkd_clubs_router  # noqa: E402
+from app.api.routes.tkd.dashboard import router as tkd_dashboard_router  # noqa: E402
+from app.api.routes.tkd.students import router as tkd_students_router  # noqa: E402
+from app.api.routes.tkd.uniforms import router as tkd_uniforms_router  # noqa: E402
+
+tkd_router = APIRouter(prefix="/tkd")
+for _router in (tkd_clubs_router, tkd_dashboard_router, tkd_students_router, tkd_uniforms_router, tkd_attendance_router):
+    tkd_router.include_router(_router)
+api_router.include_router(tkd_router)

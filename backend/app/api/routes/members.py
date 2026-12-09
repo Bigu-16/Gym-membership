@@ -6,7 +6,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import get_current_admin_or_staff_user, get_current_admin_user, get_current_user
+from app.api.deps import get_current_admin_or_staff_user, get_current_admin_user, get_current_user, get_gym
 from app.core.timeutils import gym_today
 from app.db import get_db_session
 from app.services.audit import record_audit
@@ -28,7 +28,8 @@ from app.services.freezes import freeze_member as apply_freeze, release_due_free
 from app.services.memberships import ensure_phone_available, expiry_for_plan, get_plan_or_404, record_payment
 from app.tasks.notifications import queue_enrollment_confirmation
 
-router = APIRouter(prefix="/members", tags=["members"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/members", tags=["members"], dependencies=[Depends(get_gym)])
 logger = logging.getLogger(__name__)
 
 

@@ -4,11 +4,11 @@ from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, Integer, Strin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.base import TimestampMixin
+from app.models.base import TenantMixin, TimestampMixin
 from app.models.enums import Gender
 
 
-class Member(TimestampMixin, Base):
+class Member(TenantMixin, TimestampMixin, Base):
     __tablename__ = "members"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)

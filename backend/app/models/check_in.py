@@ -4,9 +4,10 @@ from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.models.base import TenantMixin
 
 
-class CheckIn(Base):
+class CheckIn(TenantMixin, Base):
     __tablename__ = "check_ins"
     __table_args__ = (
         CheckConstraint("check_out_time IS NULL OR check_out_time >= check_in_time", name="ck_check_out_after_check_in"),

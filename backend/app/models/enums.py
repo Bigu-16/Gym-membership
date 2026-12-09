@@ -20,6 +20,7 @@ class SessionStatus(StrEnum):
 
 
 class UserRole(StrEnum):
+    # admin: manages the tenant's settings and staff. staff: day-to-day work. Both see only their own tenant.
     admin = "admin"
     staff = "staff"
 
@@ -61,3 +62,28 @@ class AnnouncementStatus(StrEnum):
     draft = "draft"
     queued = "queued"
     sent = "sent"
+
+
+class ClubKind(StrEnum):
+    """Which app a tenant uses. Tenants never share data or accounts."""
+
+    gym = "gym"  # the N & T Center gym app (members, packages, schedule, check-ins)
+    taekwondo = "taekwondo"  # the kids' taekwondo club app (families, uniforms, seasons)
+
+
+class FeeMethod(StrEnum):
+    cash = "cash"
+    telebirr = "telebirr"
+    cbe = "cbe"
+    boa = "boa"  # Bank of Abyssinia
+
+
+class UniformOrderStatus(StrEnum):
+    ordered = "ordered"
+    received = "received"
+    cancelled = "cancelled"
+
+
+class AttendanceStatus(StrEnum):
+    present = "present"
+    absent = "absent"

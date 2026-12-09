@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_gym
 from app.core.timeutils import add_months, gym_day_bounds_utc, gym_today, to_gym_time
 from app.db import get_db_session
 from app.models import AppUser
@@ -23,7 +23,8 @@ from app.schemas.analytics import (
     NotificationAnalytics,
 )
 
-router = APIRouter(prefix="/analytics", tags=["analytics"])
+# Every endpoint here works only inside the signed-in account's own gym (tenant).
+router = APIRouter(prefix="/analytics", tags=["analytics"], dependencies=[Depends(get_gym)])
 
 PAYMENT_METHOD_LABELS = {"cash": "Cash", "card": "Card", "bank_transfer": "Bank transfer", "other": "Other"}
 
