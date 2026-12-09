@@ -46,17 +46,18 @@ body {
   margin: 0;
   background: #fff;
   color: var(--ink);
-  font-family: 'Noto Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  /* Inter for Latin text; Ethiopic letters fall through to Noto Sans Ethiopic. */
+  font-family: 'Inter', 'Noto Sans Ethiopic', 'Noto Sans', system-ui, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'tnum' 0;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 html[lang='am'] h1,
 html[lang='am'] h2,

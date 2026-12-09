@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { AlertTriangle, CalendarCheck, CalendarX, CheckCircle2, Clock, Settings as SettingsIcon, Shirt, UserPlus, Users, Wallet, XCircle } from 'lucide-react';
+import { CalendarCheck, CalendarX, CheckCircle2, Settings as SettingsIcon, Wallet } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApp } from '../lib/appContext';
 import { useAsync } from '../lib/useAsync';
 import { useI18n } from '../i18n/context';
 import { Button, Card, EmptyState, ErrorNote, Loading, Notice, PageHeader, Stat, StatusBadge } from '../ui/kit';
 import { RenewDialog, SlotText } from '../ui/shared';
-import { METHODS, STATUS_ROW } from '../lib/constants';
-import { navigate } from '../lib/router';
+import { METHODS } from '../lib/constants';
 import clsx from 'clsx';
 
 export default function Dashboard() {
@@ -27,7 +26,6 @@ export default function Dashboard() {
       <PageHeader
         title={formatDate(data.today, { withWeekday: true })}
         subtitle={seasonText}
-        actions={<Button icon={UserPlus} onClick={() => navigate('/enrol')}>{t('nav.enrol')}</Button>}
       />
 
       {isAdmin && data.setup_needed.length ? (
@@ -43,17 +41,17 @@ export default function Dashboard() {
       ) : null}
 
       <section aria-labelledby="today-heading" className="mb-6">
-        <h2 id="today-heading" className="mb-3 text-lg font-bold text-ink">{t('dashboard.todaysClasses')}</h2>
+        <h2 id="today-heading" className="mb-3 text-base font-semibold text-ink">{t('dashboard.todaysClasses')}</h2>
         {data.today_slots.length ? (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {data.today_slots.map((s) => (
               <a key={s.slot_id} href={`#/attendance?slot=${s.slot_id}`}
-                className="flex flex-col gap-2 rounded-xl border border-line-soft bg-white p-4 hover:border-brand">
+                className="flex flex-col gap-2 rounded-xl border border-line-soft bg-white p-4 transition-colors hover:border-brand">
                 <SlotText slot={slotById[s.slot_id] || s} />
                 <p className="text-2xl font-bold tabular-nums text-ink">
                   {s.saved ? t('dashboard.presentOf', { present: s.present, total: s.expected }) : t('dashboard.kidsCount', { count: s.expected, n: s.expected })}
                 </p>
-                <span className={clsx('inline-flex items-center gap-1.5 font-semibold', s.saved ? 'text-ok' : 'text-brand')}>
+                <span className={clsx('inline-flex items-center gap-1.5 font-semibold', s.saved ? 'text-muted' : 'text-brand')}>
                   {s.saved ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <CalendarCheck className="h-5 w-5" aria-hidden="true" />}
                   {s.saved ? t('dashboard.attendanceTaken') : t('dashboard.takeAttendance')}
                 </span>
@@ -68,10 +66,10 @@ export default function Dashboard() {
       </section>
 
       <section aria-label={t('dashboard.overview')} className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Stat icon={Users} label={t('dashboard.activeKids')} value={formatNumber(counts.active)} hint={t('dashboard.paidUp', { n: counts.paid })} />
-        <Stat icon={Clock} tone="warn" label={t('dashboard.endingSoon')} value={formatNumber(counts.expiring)} hint={t('dashboard.withinDays', { n: club.expiring_days })} />
-        <Stat icon={XCircle} tone="crit" label={t('dashboard.expired')} value={formatNumber(counts.expired + counts.unpaid)} hint={counts.unpaid ? t('dashboard.neverPaid', { n: counts.unpaid }) : undefined} />
-        <Stat icon={CalendarCheck} tone="ok" label={t('dashboard.attendance4w')} value={formatPercent(data.attendance_rate_4w)} />
+        <Stat label={t('dashboard.activeKids')} value={formatNumber(counts.active)} hint={t('dashboard.paidUp', { n: counts.paid })} />
+        <Stat label={t('dashboard.endingSoon')} value={formatNumber(counts.expiring)} hint={t('dashboard.withinDays', { n: club.expiring_days })} />
+        <Stat label={t('dashboard.expired')} value={formatNumber(counts.expired + counts.unpaid)} hint={counts.unpaid ? t('dashboard.neverPaid', { n: counts.unpaid }) : undefined} />
+        <Stat label={t('dashboard.attendance4w')} value={formatPercent(data.attendance_rate_4w)} />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
@@ -82,7 +80,7 @@ export default function Dashboard() {
           {data.attention.length ? (
             <ul className="flex flex-col gap-2">
               {data.attention.map((kid) => (
-                <li key={kid.id} className={clsx('flex flex-wrap items-center gap-3 rounded-lg border border-line-soft bg-white p-3', STATUS_ROW[kid.status])}>
+                <li key={kid.id} className="flex flex-wrap items-center gap-3 border-b border-line-soft py-3 last:border-0">
                   <div className="min-w-0 flex-1">
                     <a href={`#/family/${kid.guardian_id}`} className="font-semibold text-ink underline-offset-2 hover:underline">{kid.name}</a>
                     <p className="text-[0.95rem] text-muted">{kid.guardian_name} · <a className="underline" href={`tel:${kid.guardian_phone}`}>{kid.guardian_phone}</a></p>
@@ -118,17 +116,17 @@ export default function Dashboard() {
           <Card title={t('dashboard.uniformStock')} action={<a href="#/uniforms" className="font-semibold text-brand underline">{t('common.details')}</a>}>
             {data.low_stock.length ? (
               <>
-                <p className="mb-2 flex items-center gap-2 font-semibold text-warn"><AlertTriangle className="h-5 w-5" aria-hidden="true" />{t('dashboard.lowStock')}</p>
+                <p className="mb-2 font-semibold text-ink">{t('dashboard.lowStock')}</p>
                 <ul className="flex flex-wrap gap-2">
                   {data.low_stock.map((s) => (
-                    <li key={s.size_id} className="rounded-lg border border-warn-strong bg-warn-soft px-3 py-1 font-semibold text-warn">
+                    <li key={s.size_id} className="rounded-md bg-warn-soft px-2 py-0.5 font-semibold text-warn">
                       {t('dashboard.sizeLeft', { size: s.label, n: s.in_stock })}{s.pending ? ` · ${t('dashboard.onTheWay', { n: s.pending })}` : ''}
                     </li>
                   ))}
                 </ul>
               </>
             ) : (
-              <p className="flex items-center gap-2 font-semibold text-ok"><Shirt className="h-5 w-5" aria-hidden="true" />{t('dashboard.stockOk')}</p>
+              <p className="text-muted">{t('dashboard.stockOk')}</p>
             )}
           </Card>
         </div>

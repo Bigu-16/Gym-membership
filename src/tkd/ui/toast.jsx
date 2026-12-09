@@ -20,7 +20,7 @@ export function ToastProvider({ children }) {
           <div
             key={item.id}
             className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-lg border px-4 py-3 shadow-lg ${
-              item.tone === 'ok' ? 'border-ok-strong bg-ok-soft text-ok' : 'border-crit-strong bg-crit-soft text-crit'
+              item.tone === 'ok' ? 'border-line-soft bg-white text-ink' : 'border-crit-strong bg-crit-soft text-crit'
             }`}
           >
             {item.tone === 'ok' ? <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> : <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />}

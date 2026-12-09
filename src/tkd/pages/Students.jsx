@@ -7,7 +7,6 @@ import { useAsync } from '../lib/useAsync';
 import { navigate } from '../lib/router';
 import { useI18n } from '../i18n/context';
 import { Button, Checkbox, EmptyState, ErrorNote, Field, Input, Loading, PageHeader, Select, StatusBadge } from '../ui/kit';
-import { STATUS_ROW } from '../lib/constants';
 import { SlotText } from '../ui/shared';
 
 const FILTERS = [
@@ -41,17 +40,16 @@ export default function Students({ params }) {
       <PageHeader
         title={t('students.title')}
         subtitle={data ? t('students.count', { count: data.length, n: data.length }) : undefined}
-        actions={<Button icon={UserPlus} onClick={() => navigate('/enrol')}>{t('nav.enrol')}</Button>}
       />
 
       <div className="mb-4 grid gap-3 md:grid-cols-[2fr_1fr]">
-        <Field label={t('students.search')}>
+        <Field label={t('students.search')} hideLabel>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
             <Input type="search" className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('students.searchHint')} />
           </div>
         </Field>
-        <Field label={t('students.class')}>
+        <Field label={t('students.class')} hideLabel>
           <Select value={slotId} onChange={(e) => setSlotId(e.target.value)}>
             <option value="">{t('students.allClasses')}</option>
             {activeSlots.map((s) => <option key={s.id} value={s.id}>{formatSlot(s)}</option>)}
@@ -92,7 +90,7 @@ export default function Students({ params }) {
               </thead>
               <tbody>
                 {data.map((kid) => (
-                  <tr key={kid.id} className={clsx('border-t border-line-soft', STATUS_ROW[kid.status])}>
+                  <tr key={kid.id} className="border-t border-line-soft">
                     <td className="px-4 py-3">
                       <a href={`#/family/${kid.guardian_id}`} className="font-semibold text-brand underline underline-offset-2">{kid.name}</a>
                       {kid.age ? <span className="block text-[0.95rem] text-muted">{t('students.age', { n: kid.age })}</span> : null}
@@ -118,7 +116,7 @@ export default function Students({ params }) {
           <ul className="flex flex-col gap-3 md:hidden">
             {data.map((kid) => (
               <li key={kid.id}>
-                <a href={`#/family/${kid.guardian_id}`} className={clsx('block rounded-xl border border-line-soft bg-white p-4', STATUS_ROW[kid.status])}>
+                <a href={`#/family/${kid.guardian_id}`} className="block rounded-xl border border-line-soft bg-white p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-lg font-bold text-brand">{kid.name}</p>
                     {kid.uniform_size ? <span className="rounded-md bg-tint px-2 font-semibold text-brand">{t('students.sizeN', { n: kid.uniform_size })}</span> : null}

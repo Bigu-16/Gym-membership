@@ -8,7 +8,6 @@ import { navigate } from '../lib/router';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../ui/toastContext';
 import { Button, Card, ChoiceGroup, Dialog, ErrorNote, Field, Input, Loading, Meter, PageHeader, Select, StatusBadge, Textarea } from '../ui/kit';
-import { STATUS_ROW } from '../lib/constants';
 import { DateField, RenewDialog, SellDialog, SlotText } from '../ui/shared';
 
 export default function Family({ id }) {
@@ -90,7 +89,7 @@ export default function Family({ id }) {
       <h2 className="mb-3 text-xl font-bold text-ink">{t('family.kids')}</h2>
       <div className="mb-8 grid gap-4 lg:grid-cols-2">
         {g.students.map((kid) => (
-          <article key={kid.id} className={clsx('rounded-xl border border-line-soft bg-white p-4', STATUS_ROW[kid.status])} aria-labelledby={`kid-${kid.id}`}>
+          <article key={kid.id} className="rounded-xl border border-line-soft bg-white p-4" aria-labelledby={`kid-${kid.id}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 id={`kid-${kid.id}`} className="text-lg font-bold text-ink">{kid.name}</h3>
@@ -292,7 +291,7 @@ function HistoryDialog({ kid, onClose }) {
               <ul className="mt-3 flex flex-wrap gap-2" aria-label={t('family.lastClasses')}>
                 {d.attendance.slice(0, 24).map((a) => (
                   <li key={a.date} className={clsx('rounded-md border px-2 py-1 text-[0.95rem] font-semibold',
-                    a.status === 'present' ? 'border-ok-strong bg-ok-soft text-ok' : 'border-crit-strong bg-crit-soft text-crit')}>
+                    a.status === 'present' ? 'border-transparent bg-tint text-brand' : 'border-line-soft bg-white text-muted')}>
                     {formatDate(a.date, { withYear: false })} · {t(`attendance.${a.status}`)}
                   </li>
                 ))}

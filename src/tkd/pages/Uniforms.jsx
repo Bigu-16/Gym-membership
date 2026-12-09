@@ -33,9 +33,9 @@ export default function Uniforms({ params }) {
         )}
       />
       <section aria-label={t('uniforms.summary')} className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Stat icon={Truck} label={t('uniforms.ordered')} value={formatNumber(totals.pending)} hint={t('uniforms.orderedHint')} />
-        <Stat icon={PackageCheck} tone="ok" label={t('uniforms.inStock')} value={formatNumber(totals.stock)} hint={t('uniforms.inStockHint')} />
-        <Stat icon={Shirt} label={t('uniforms.sold')} value={formatNumber(totals.sold)} hint={t('uniforms.soldHint')} />
+        <Stat label={t('uniforms.ordered')} value={formatNumber(totals.pending)} hint={t('uniforms.orderedHint')} />
+        <Stat label={t('uniforms.inStock')} value={formatNumber(totals.stock)} hint={t('uniforms.inStockHint')} />
+        <Stat label={t('uniforms.sold')} value={formatNumber(totals.sold)} hint={t('uniforms.soldHint')} />
       </section>
 
       <Tabs label={t('uniforms.title')} value={tab} onChange={setTab}
@@ -83,7 +83,7 @@ function StockTable({ sizes, onCount, onEdit }) {
               <td className="px-4 py-3 text-right tabular-nums">{s.pending || '—'}</td>
               <td className="px-4 py-3 text-right">
                 <span className={clsx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-bold tabular-nums',
-                  s.in_stock === 0 ? 'border border-crit-strong bg-crit-soft text-crit' : s.low ? 'border border-warn-strong bg-warn-soft text-warn' : 'text-ink')}>
+                  s.in_stock === 0 ? 'bg-crit-soft text-crit' : s.low ? 'bg-warn-soft text-warn' : 'text-ink')}>
                   {s.low ? <AlertTriangle className="h-4 w-4" aria-hidden="true" /> : null}
                   {s.in_stock}
                   {s.in_stock === 0 ? <span className="font-semibold">{t('uniforms.none')}</span> : s.low ? <span className="font-semibold">{t('uniforms.low')}</span> : null}
@@ -117,7 +117,7 @@ function Orders({ sizes, onChange, onNew }) {
   if (orders.loading && !orders.data) return <Loading />;
   if (orders.error) return <ErrorNote error={orders.error} onRetry={orders.reload} />;
   if (!orders.data.length) return <EmptyState icon={Truck} title={t('uniforms.noOrders')} text={t('uniforms.noOrdersHint')} action={<Button icon={PackagePlus} onClick={onNew}>{t('uniforms.newOrder')}</Button>} />;
-  const tone = { ordered: 'border-brand bg-tint text-brand', received: 'border-ok-strong bg-ok-soft text-ok', cancelled: 'border-line bg-page text-muted' };
+  const tone = { ordered: 'border-brand bg-tint text-brand', received: 'border-line-soft bg-page text-ink', cancelled: 'border-line bg-page text-muted' };
   return (
     <ul className="flex flex-col gap-3">
       {orders.data.map((o) => (

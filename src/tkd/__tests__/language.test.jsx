@@ -13,7 +13,7 @@ function Probe() {
       <p data-testid="afternoon">{formatSlot({ start_time: '14:00:00', end_time: '15:00:00' })}</p>
       <p data-testid="date">{formatDate('2026-09-11')}</p>
       <p data-testid="money">{formatMoney('1500')}</p>
-      <StatusBadge status="expiring" daysLeft={3} />
+      <StatusBadge status="expiring" daysLeft={3} compact={false} />
       <button type="button" onClick={() => setLang(lang === 'en' ? 'am' : 'en')}>toggle</button>
     </div>
   );

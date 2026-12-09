@@ -12,10 +12,10 @@ export default function HelpDialog({ open, onClose, page }) {
   if (!open) return null;
   const tips = t(`help.page.${page}`).split('\n').filter(Boolean);
   const colours = [
-    { icon: CheckCircle2, cls: 'bg-ok-soft text-ok border-ok-strong', label: t('status.active'), text: t('help.colourOk') },
-    { icon: Clock, cls: 'bg-warn-soft text-warn border-warn-strong', label: t('status.expiring'), text: t('help.colourWarn', { n: club?.expiring_days ?? 7 }) },
-    { icon: AlertTriangle, cls: 'bg-crit-soft text-crit border-crit-strong', label: t('status.critical'), text: t('help.colourCrit', { n: club?.critical_days ?? 2 }) },
-    { icon: XCircle, cls: 'bg-crit-strong text-white border-crit-strong', label: t('status.expired'), text: t('help.colourExpired') },
+    { icon: CheckCircle2, cls: 'bg-page text-muted', label: t('status.active'), text: t('help.colourOk') },
+    { icon: Clock, cls: 'bg-warn-soft text-warn', label: t('status.expiring'), text: t('help.colourWarn', { n: club?.expiring_days ?? 7 }) },
+    { icon: AlertTriangle, cls: 'bg-crit-soft text-crit', label: t('status.critical'), text: t('help.colourCrit', { n: club?.critical_days ?? 2 }) },
+    { icon: XCircle, cls: 'bg-crit-soft text-crit', label: t('status.expired'), text: t('help.colourExpired') },
   ];
   const shortcuts = [
     [[isMac ? '⌘' : 'Ctrl', 'K'], t('help.keySearch')],
@@ -41,7 +41,7 @@ export default function HelpDialog({ open, onClose, page }) {
           <dl className="grid gap-2 sm:grid-cols-2">
             {colours.map((c) => (
               <div key={c.label} className="flex items-start gap-3 rounded-xl border border-line-soft p-3">
-                <dt className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.95rem] font-semibold ${c.cls}`}>
+                <dt className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-[0.9rem] font-semibold ${c.cls}`}>
                   <c.icon className="h-4 w-4" aria-hidden="true" />{c.label}
                 </dt>
                 <dd className="text-[0.95rem] text-muted">{c.text}</dd>

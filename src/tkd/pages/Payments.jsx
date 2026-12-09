@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Banknote, Shirt, Wallet } from 'lucide-react';
+import {  } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApp } from '../lib/appContext';
 import { useAsync } from '../lib/useAsync';
@@ -34,9 +34,9 @@ export default function Payments() {
       {data.data ? (
         <>
           <section aria-label={t('payments.totals')} className="mb-6 grid gap-3 sm:grid-cols-3">
-            <Stat icon={Wallet} label={t('payments.total')} value={formatMoney(data.data.money.total)} />
-            <Stat icon={Banknote} label={t('payments.fees')} value={formatMoney(data.data.money.fees)} hint={t('payments.feeCount', { count: data.data.money.fee_payments, n: data.data.money.fee_payments })} />
-            <Stat icon={Shirt} label={t('payments.uniforms')} value={formatMoney(data.data.money.uniforms)} hint={t('uniforms.pieces', { count: data.data.money.uniforms_sold, n: data.data.money.uniforms_sold })} />
+            <Stat label={t('payments.total')} value={formatMoney(data.data.money.total)} />
+            <Stat label={t('payments.fees')} value={formatMoney(data.data.money.fees)} hint={t('payments.feeCount', { count: data.data.money.fee_payments, n: data.data.money.fee_payments })} />
+            <Stat label={t('payments.uniforms')} value={formatMoney(data.data.money.uniforms)} hint={t('uniforms.pieces', { count: data.data.money.uniforms_sold, n: data.data.money.uniforms_sold })} />
           </section>
 
           <Card title={t('payments.byMethod')} className="mb-6">

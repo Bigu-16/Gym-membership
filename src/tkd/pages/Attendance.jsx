@@ -110,9 +110,9 @@ export default function Attendance({ params }) {
                 <li key={row.student_id}>
                   <button type="button" aria-pressed={on} onClick={() => toggle(row.student_id)}
                     className={clsx('flex w-full min-h-[64px] items-center gap-3 rounded-xl border-2 bg-white px-4 py-2 text-left',
-                      on ? 'border-ok-strong bg-ok-soft' : 'border-line-soft hover:border-brand')}>
+                      on ? 'border-brand bg-tint' : 'border-line-soft hover:border-brand')}>
                     <span className={clsx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2',
-                      on ? 'border-ok-strong bg-ok-strong text-white' : 'border-line text-muted')} aria-hidden="true">
+                      on ? 'border-brand bg-brand text-white' : 'border-line text-muted')} aria-hidden="true">
                       {on ? <Check className="h-6 w-6" /> : <X className="h-5 w-5" />}
                     </span>
                     <span className="min-w-0 flex-1">

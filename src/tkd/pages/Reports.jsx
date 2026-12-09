@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CalendarCheck, CalendarDays, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, CalendarCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApp } from '../lib/appContext';
 import { useAsync } from '../lib/useAsync';
@@ -26,8 +26,8 @@ function DailyChart({ days }) {
             return (
               <g key={d.date}>
                 <title>{`${formatDate(d.date)}: ${t('reports.presentN', { n: d.present })}, ${t('reports.absentN', { n: d.absent })}`}</title>
-                <rect x={x} y={H - ph - ah} width={barW} height={ah} fill="var(--crit-bar)" rx="2" />
-                <rect x={x} y={H - ph} width={barW} height={ph} fill="var(--ok-strong)" rx="2" />
+                <rect x={x} y={H - ph - ah} width={barW} height={ah} fill="var(--line-soft)" stroke="var(--line)" strokeWidth="1" rx="2" />
+                <rect x={x} y={H - ph} width={barW} height={ph} fill="var(--brand)" rx="2" />
                 {days.length <= 16 ? (
                   <text x={x + barW / 2} y={H + 18} textAnchor="middle" fontSize="12" fill="var(--muted)">{d.date.slice(8, 10)}</text>
                 ) : null}
@@ -38,8 +38,8 @@ function DailyChart({ days }) {
         </svg>
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-4">
-        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-ok-strong" aria-hidden="true" />{t('attendance.present')}</span>
-        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-crit-bar" aria-hidden="true" />{t('attendance.absent')}</span>
+        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-brand" aria-hidden="true" />{t('attendance.present')}</span>
+        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-sm border border-line bg-line-soft" aria-hidden="true" />{t('attendance.absent')}</span>
       </figcaption>
       <details className="mt-3">
         <summary className="min-h-[32px] cursor-pointer font-semibold text-brand">{t('reports.showTable')}</summary>
@@ -102,10 +102,10 @@ export default function Reports() {
       {r && r.class_days ? (
         <>
           <section aria-label={t('reports.summary')} className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat icon={CalendarCheck} label={t('reports.rate')} value={formatPercent(r.rate)} />
-            <Stat icon={CheckCircle2} tone="ok" label={t('reports.presentMarks')} value={formatNumber(r.present)} />
-            <Stat icon={XCircle} tone="crit" label={t('reports.absentMarks')} value={formatNumber(r.absent)} />
-            <Stat icon={CalendarDays} label={t('reports.classDays')} value={formatNumber(r.class_days)} />
+            <Stat label={t('reports.rate')} value={formatPercent(r.rate)} />
+            <Stat label={t('reports.presentMarks')} value={formatNumber(r.present)} />
+            <Stat label={t('reports.absentMarks')} value={formatNumber(r.absent)} />
+            <Stat label={t('reports.classDays')} value={formatNumber(r.class_days)} />
           </section>
 
           {worrying.length ? (

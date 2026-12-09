@@ -49,7 +49,7 @@ export function IconButton({ label, icon: Icon, className, ...props }) {
 // ----- Form fields ------------------------------------------------------------------------
 
 /** Label + control + hint + error, wired with ids so screen readers announce them together. */
-export function Field({ label, hint, error, required, optional, children, className }) {
+export function Field({ label, hint, error, required, optional, children, className, hideLabel = false }) {
   const id = useId();
   const { t } = useI18n();
   const hintId = hint ? `${id}-hint` : undefined;
@@ -65,7 +65,7 @@ export function Field({ label, hint, error, required, optional, children, classN
     : child;
   return (
     <div className={clsx('flex flex-col gap-1.5', className)}>
-      <label htmlFor={child.props.id || id} className="font-semibold text-ink">
+      <label htmlFor={child.props.id || id} className={clsx('font-semibold text-ink', hideLabel && 'sr-only')}>
         {label}
         {required ? <span className="text-crit ml-1" aria-hidden="true">*</span> : null}
         {optional ? <span className="ml-2 font-normal text-muted">({t('common.optional')})</span> : null}
@@ -143,7 +143,7 @@ export function ChoiceGroup({ legend, name, options, value, onChange, columns = 
 
 // ----- Layout -----------------------------------------------------------------------------
 
-export function Card({ title, subtitle, icon: Icon, action, children, className, as: Tag = 'section', headingLevel = 2 }) {
+export function Card({ title, subtitle, action, children, className, as: Tag = 'section', headingLevel = 2 }) {
   const Heading = `h${headingLevel}`;
   return (
     <Tag className={clsx('rounded-xl border border-line-soft bg-white p-4 sm:p-5', className)}>
@@ -151,9 +151,8 @@ export function Card({ title, subtitle, icon: Icon, action, children, className,
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title ? (
             <div className="flex min-w-0 items-center gap-3">
-              {Icon ? <Icon className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" /> : null}
-              <div className="min-w-0">
-                <Heading className="text-lg font-bold text-ink">{title}</Heading>
+                      <div className="min-w-0">
+                <Heading className="text-base font-semibold text-ink">{title}</Heading>
                 {subtitle ? <p className="text-[0.95rem] text-muted">{subtitle}</p> : null}
               </div>
             </div>
@@ -193,14 +192,10 @@ export function PageHeader({ title, subtitle, actions, crumbs }) {
   );
 }
 
-export function Stat({ label, value, hint, icon: Icon, tone = 'brand' }) {
-  const tones = { brand: 'text-brand', ok: 'text-ok', warn: 'text-warn', crit: 'text-crit' };
+export function Stat({ label, value, hint }) {
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-line-soft bg-white p-4 sm:p-5">
-      <p className="flex items-center gap-2 text-[0.95rem] font-semibold text-muted">
-        {Icon ? <Icon className={clsx('h-4 w-4 shrink-0', tones[tone])} aria-hidden="true" /> : null}
-        {label}
-      </p>
+      <p className="text-[0.95rem] font-medium text-muted">{label}</p>
       <p className="text-[1.75rem] font-bold leading-none text-ink tabular-nums">{value}</p>
       {hint ? <p className="text-[0.95rem] text-muted">{hint}</p> : null}
     </div>
@@ -294,13 +289,13 @@ export function ErrorNote({ error, onRetry }) {
 
 export function Notice({ tone = 'info', children, icon: Icon }) {
   const tones = {
-    info: 'border-brand bg-tint text-brand',
-    warn: 'border-warn-strong bg-warn-soft text-warn',
-    ok: 'border-ok-strong bg-ok-soft text-ok',
-    crit: 'border-crit-strong bg-crit-soft text-crit',
+    info: 'bg-page text-ink',
+    warn: 'bg-warn-soft text-warn',
+    ok: 'bg-page text-ink',
+    crit: 'bg-crit-soft text-crit',
   };
   return (
-    <div className={clsx('flex items-start gap-3 rounded-lg border-l-[3px] p-4', tones[tone])}>
+    <div className={clsx('flex items-start gap-3 rounded-lg p-4', tones[tone])}>
       {Icon ? <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" /> : null}
       <div className="flex-1">{children}</div>
     </div>
@@ -310,16 +305,17 @@ export function Notice({ tone = 'info', children, icon: Icon }) {
 // ----- Expiry status ------------------------------------------------------------------------
 
 const STATUS_STYLE = {
-  active: { cls: 'bg-ok-soft text-ok border-ok-strong', icon: CheckCircle2 },
-  expiring: { cls: 'bg-warn-soft text-warn border-warn-strong', icon: Clock },
-  critical: { cls: 'bg-crit-soft text-crit border-crit-strong', icon: AlertTriangle },
-  expired: { cls: 'bg-crit-strong text-white border-crit-strong', icon: XCircle },
-  unpaid: { cls: 'bg-white text-crit border-crit-strong border-dashed', icon: AlertTriangle },
-  inactive: { cls: 'bg-page text-muted border-line', icon: MinusCircle },
+  // Only the expiry warnings get colour (amber, then red); everything else stays neutral.
+  active: { cls: 'bg-page text-muted', icon: CheckCircle2 },
+  expiring: { cls: 'bg-warn-soft text-warn', icon: Clock },
+  critical: { cls: 'bg-crit-soft text-crit', icon: AlertTriangle },
+  expired: { cls: 'bg-crit-soft text-crit', icon: XCircle },
+  unpaid: { cls: 'bg-crit-soft text-crit', icon: AlertTriangle },
+  inactive: { cls: 'bg-page text-muted', icon: MinusCircle },
 };
 
 /** Expiry status with colour, icon AND words, so it never relies on colour alone. */
-export function StatusBadge({ status, daysLeft, compact = false }) {
+export function StatusBadge({ status, daysLeft, compact = true }) {
   const { t } = useI18n();
   const style = STATUS_STYLE[status] || STATUS_STYLE.inactive;
   const Icon = style.icon;
@@ -330,7 +326,7 @@ export function StatusBadge({ status, daysLeft, compact = false }) {
     else detail = t('status.daysLeft', { count: daysLeft, n: daysLeft });
   }
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.95rem] font-semibold whitespace-nowrap', style.cls)}>
+    <span className={clsx('inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[0.9rem] font-semibold whitespace-nowrap', style.cls)}>
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {compact && detail ? detail : t(`status.${status}`)}
       {!compact && detail ? <span className="font-normal">· {detail}</span> : null}
@@ -341,10 +337,10 @@ export function StatusBadge({ status, daysLeft, compact = false }) {
 
 export function Meter({ value, label }) {
   const pct = value === null || value === undefined ? 0 : Math.round(value * 100);
-  const tone = pct >= 75 ? 'bg-ok-bar' : pct >= 50 ? 'bg-warn-bar' : 'bg-crit-bar';
+  const tone = 'bg-brand';
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2.5 w-24 overflow-hidden rounded-full bg-page border border-line" role="img" aria-label={label || `${pct}%`}>
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-line-soft" role="img" aria-label={label || `${pct}%`}>
         <div className={clsx('h-full', tone)} style={{ width: `${pct}%` }} />
       </div>
       <span className="tabular-nums font-semibold text-ink">{value === null || value === undefined ? '—' : `${pct}%`}</span>
