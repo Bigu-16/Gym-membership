@@ -122,7 +122,8 @@ export default function Enrol({ params }) {
       <PageHeader title={existing ? t('enrol.titleAdd', { name: existing.name }) : t('enrol.title')} subtitle={t('enrol.subtitle')} />
 
       {/* 1. Parent */}
-      <Card title={t('enrol.step1')} className="mb-6">
+      <section aria-labelledby="enrol-step1" className="mb-8">
+        <h2 id="enrol-step1" className="mb-4 text-base font-semibold text-ink">{t('enrol.step1')}</h2>
         {existing ? (
           <Notice icon={Users} tone="ok">
             <p className="font-semibold">{t('enrol.joiningFamily', { name: existing.name, phone: existing.phone })}</p>
@@ -155,15 +156,16 @@ export default function Enrol({ params }) {
             ) : null}
           </div>
         )}
-      </Card>
+      </section>
 
       {/* 2. Kids */}
-      <Card title={t('enrol.step2')} className="mb-6">
-        <div className="flex flex-col gap-5">
+      <section aria-labelledby="enrol-step2" className="mb-8 border-t border-line-soft pt-8">
+        <h2 id="enrol-step2" className="mb-4 text-base font-semibold text-ink">{t('enrol.step2')}</h2>
+        <div className="flex flex-col gap-6">
           {kids.map((kid, index) => {
             const size = sizeByLabel[kid.uniform_size];
             return (
-              <fieldset key={kid.key} className="rounded-xl border border-line-soft p-4">
+              <fieldset key={kid.key} className="rounded-2xl border border-line-soft p-4">
                 <legend className="px-2 text-lg font-bold text-ink">{t('enrol.kidN', { n: index + 1 })}</legend>
                 <div className="flex justify-end">
                   {kids.length > 1 ? (
@@ -217,11 +219,12 @@ export default function Enrol({ params }) {
           })}
           <Button variant="secondary" icon={Plus} onClick={() => setKids((l) => [...l, newKid()])} className="self-start">{t('enrol.addKid')}</Button>
         </div>
-      </Card>
+      </section>
 
       {/* 3. Payment */}
-      <Card title={t('enrol.step3')} className="mb-6">
-        <div className="flex flex-col gap-5">
+      <section aria-labelledby="enrol-step3" className="mb-8 border-t border-line-soft pt-8">
+        <h2 id="enrol-step3" className="mb-4 text-base font-semibold text-ink">{t('enrol.step3')}</h2>
+        <div className="flex flex-col gap-6">
           <div className="grid gap-4 md:grid-cols-3">
             <Field label={t('pay.months')} hint={t('pay.monthlyFee', { amount: formatMoney(club.monthly_fee) })}>
               <Select value={payment.months} onChange={(e) => setPayment((p) => ({ ...p, months: Number(e.target.value) }))}>
@@ -239,7 +242,7 @@ export default function Enrol({ params }) {
           ) : null}
           {Number(club.monthly_fee) === 0 ? <Notice tone="warn" icon={Info}>{t('enrol.feeNotSet')}</Notice> : null}
 
-          <dl className="grid gap-2 rounded-xl bg-tint p-4 text-brand sm:grid-cols-3">
+          <dl className="grid gap-2 rounded-2xl bg-tint p-4 text-brand sm:grid-cols-3">
             <div><dt>{t('enrol.feesTotal', { count: kids.length, n: kids.length })}</dt><dd className="text-xl font-bold tabular-nums">{formatMoney(feesTotal)}</dd></div>
             <div><dt>{t('enrol.uniformsTotal')}</dt><dd className="text-xl font-bold tabular-nums">{formatMoney(uniformTotal)}</dd></div>
             <div><dt>{t('enrol.grandTotal')}</dt><dd className="text-2xl font-bold tabular-nums">{formatMoney(feesTotal + uniformTotal)}</dd></div>
@@ -247,7 +250,7 @@ export default function Enrol({ params }) {
           <ErrorNote error={error} />
           <Button type="submit" icon={UserPlus} loading={busy} className="self-start">{t('enrol.submit')}</Button>
         </div>
-      </Card>
+      </section>
     </form>
   );
 }

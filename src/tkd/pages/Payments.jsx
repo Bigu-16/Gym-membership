@@ -33,7 +33,7 @@ export default function Payments() {
       {data.loading && !data.data ? <Loading /> : null}
       {data.data ? (
         <>
-          <section aria-label={t('payments.totals')} className="mb-6 grid gap-3 sm:grid-cols-3">
+          <section aria-label={t('payments.totals')} className="mb-6 grid gap-4 sm:grid-cols-3">
             <Stat label={t('payments.total')} value={formatMoney(data.data.money.total)} />
             <Stat label={t('payments.fees')} value={formatMoney(data.data.money.fees)} hint={t('payments.feeCount', { count: data.data.money.fee_payments, n: data.data.money.fee_payments })} />
             <Stat label={t('payments.uniforms')} value={formatMoney(data.data.money.uniforms)} hint={t('uniforms.pieces', { count: data.data.money.uniforms_sold, n: data.data.money.uniforms_sold })} />

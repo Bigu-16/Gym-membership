@@ -9,7 +9,7 @@ export function RangePicker({ value, onChange, presets = ['last4w', 'thisMonth',
   const { t } = useI18n();
   const [custom, setCustom] = useState(value.preset === 'custom');
   return (
-    <div className="mb-5">
+    <div className="mb-6">
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('range.label')}>
         {presets.map((p) => (
           <button key={p} type="button" aria-pressed={value.preset === p && !custom}

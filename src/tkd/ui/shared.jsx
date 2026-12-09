@@ -102,11 +102,11 @@ function RenewDialogBody({ open, students, onClose, onDone }) {
         </>
       )}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 font-semibold text-ink">{t('pay.whichKids')}</legend>
           {students.map((s) => (
-            <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-line-soft p-3">
+            <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line-soft p-3">
               <Checkbox
                 className="flex-1"
                 checked={Boolean(picked[s.id])}

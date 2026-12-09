@@ -17,8 +17,8 @@ export function Button({ variant = 'primary', size = 'md', icon: Icon, loading =
     <button
       type={type}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
-        size === 'sm' ? 'min-h-[44px] px-3 text-[0.95rem]' : 'min-h-[48px] px-5 text-base',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
+        size === 'sm' ? 'min-h-[44px] px-3 text-[0.95rem]' : 'min-h-[48px] px-6 text-base',
         BUTTON[variant],
         className,
       )}
@@ -38,7 +38,7 @@ export function IconButton({ label, icon: Icon, className, ...props }) {
       type="button"
       aria-label={label}
       title={label}
-      className={clsx('inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink transition-colors hover:bg-tint', className)}
+      className={clsx('inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink transition-colors hover:bg-tint', className)}
       {...props}
     >
       <Icon className="h-5 w-5" aria-hidden="true" />
@@ -64,7 +64,7 @@ export function Field({ label, hint, error, required, optional, children, classN
       })
     : child;
   return (
-    <div className={clsx('flex flex-col gap-1.5', className)}>
+    <div className={clsx('flex flex-col gap-2', className)}>
       <label htmlFor={child.props.id || id} className={clsx('font-semibold text-ink', hideLabel && 'sr-only')}>
         {label}
         {required ? <span className="text-crit ml-1" aria-hidden="true">*</span> : null}
@@ -73,7 +73,7 @@ export function Field({ label, hint, error, required, optional, children, classN
       {control}
       {hint ? <p id={hintId} className="text-[0.95rem] text-muted">{hint}</p> : null}
       {error ? (
-        <p id={errorId} className="flex items-center gap-1.5 font-semibold text-crit" role="alert">
+        <p id={errorId} className="flex items-center gap-2 font-semibold text-crit" role="alert">
           <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {error}
         </p>
       ) : null}
@@ -81,11 +81,11 @@ export function Field({ label, hint, error, required, optional, children, classN
   );
 }
 
-const CONTROL = 'min-h-[48px] w-full rounded-lg border border-line bg-white px-3.5 text-base text-ink transition-colors placeholder:text-muted hover:border-ink focus:border-brand aria-[invalid=true]:border-2 aria-[invalid=true]:border-crit-strong';
+const CONTROL = 'min-h-[48px] w-full rounded-xl border border-line bg-white px-4 text-base text-ink transition-colors placeholder:text-muted hover:border-ink focus:border-brand aria-[invalid=true]:border-2 aria-[invalid=true]:border-crit-strong';
 
 export const Input = ({ className, ...props }) => <input className={clsx(CONTROL, className)} {...props} />;
 export const Select = ({ className, children, ...props }) => (
-  <select className={clsx(CONTROL, 'pr-8', className)} {...props}>{children}</select>
+  <select className={clsx(CONTROL, 'tkd-select', className)} {...props}>{children}</select>
 );
 export const Textarea = ({ className, ...props }) => <textarea className={clsx(CONTROL, 'py-2 min-h-[96px]', className)} {...props} />;
 
@@ -114,7 +114,7 @@ export function ChoiceGroup({ legend, name, options, value, onChange, columns = 
             <label
               key={opt.value}
               className={clsx(
-                'flex min-h-[56px] cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-2 transition-colors',
+                'flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 transition-colors',
                 checked ? 'border-brand bg-tint outline outline-1 outline-brand' : 'border-line bg-white hover:border-brand',
                 opt.disabled && 'opacity-60 cursor-not-allowed',
               )}
@@ -146,7 +146,7 @@ export function ChoiceGroup({ legend, name, options, value, onChange, columns = 
 export function Card({ title, subtitle, action, children, className, as: Tag = 'section', headingLevel = 2 }) {
   const Heading = `h${headingLevel}`;
   return (
-    <Tag className={clsx('rounded-xl border border-line-soft bg-white p-4 sm:p-5', className)}>
+    <Tag className={clsx('rounded-2xl border border-line-soft bg-white p-4 sm:p-6', className)}>
       {title || action ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title ? (
@@ -194,7 +194,7 @@ export function PageHeader({ title, subtitle, actions, crumbs }) {
 
 export function Stat({ label, value, hint }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line-soft bg-white p-4 sm:p-5">
+    <div className="flex flex-col gap-2 rounded-2xl border border-line-soft bg-white p-4 sm:p-6">
       <p className="text-[0.95rem] font-medium text-muted">{label}</p>
       <p className="text-[1.75rem] font-bold leading-none text-ink tabular-nums">{value}</p>
       {hint ? <p className="text-[0.95rem] text-muted">{hint}</p> : null}
@@ -234,7 +234,7 @@ export function Tabs({ tabs, value, onChange, label }) {
             )}
           >
             {tab.label}
-            {tab.count !== undefined ? <span className="ml-1.5 text-[0.9rem] text-muted">{tab.count}</span> : null}
+            {tab.count !== undefined ? <span className="ml-2 text-[0.9rem] text-muted">{tab.count}</span> : null}
           </button>
         );
       })}
@@ -250,7 +250,7 @@ export const TabPanel = ({ value, children }) => (
 
 export function EmptyState({ icon: Icon, title, text, action }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line-soft px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line-soft px-6 py-12 text-center">
       {Icon ? <Icon className="h-8 w-8 text-muted" aria-hidden="true" /> : null}
       <p className="text-lg font-bold text-ink">{title}</p>
       {text ? <p className="max-w-md text-muted">{text}</p> : null}
@@ -279,7 +279,7 @@ export function ErrorNote({ error, onRetry }) {
         : error.status === 404 ? t('errors.notFound')
           : error.message;
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-crit-strong bg-crit-soft p-4 text-crit">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-crit-strong bg-crit-soft p-4 text-crit">
       <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
       <p className="flex-1 font-semibold">{message}</p>
       {onRetry ? <Button variant="secondary" size="sm" onClick={onRetry}>{t('common.retry')}</Button> : null}
@@ -295,8 +295,8 @@ export function Notice({ tone = 'info', children, icon: Icon }) {
     crit: 'bg-crit-soft text-crit',
   };
   return (
-    <div className={clsx('flex items-start gap-3 rounded-lg p-4', tones[tone])}>
-      {Icon ? <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" /> : null}
+    <div className={clsx('flex items-start gap-3 rounded-xl p-4', tones[tone])}>
+      {Icon ? <Icon className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" /> : null}
       <div className="flex-1">{children}</div>
     </div>
   );
@@ -326,7 +326,7 @@ export function StatusBadge({ status, daysLeft, compact = true }) {
     else detail = t('status.daysLeft', { count: daysLeft, n: daysLeft });
   }
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[0.9rem] font-semibold whitespace-nowrap', style.cls)}>
+    <span className={clsx('inline-flex items-center gap-2 rounded-lg px-2 py-1 text-[0.9rem] font-semibold whitespace-nowrap', style.cls)}>
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {compact && detail ? detail : t(`status.${status}`)}
       {!compact && detail ? <span className="font-normal">· {detail}</span> : null}
@@ -340,7 +340,7 @@ export function Meter({ value, label }) {
   const tone = 'bg-brand';
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-line-soft" role="img" aria-label={label || `${pct}%`}>
+      <div className="h-2 w-24 overflow-hidden rounded-full bg-line-soft" role="img" aria-label={label || `${pct}%`}>
         <div className={clsx('h-full', tone)} style={{ width: `${pct}%` }} />
       </div>
       <span className="tabular-nums font-semibold text-ink">{value === null || value === undefined ? '—' : `${pct}%`}</span>
@@ -388,13 +388,13 @@ export function Dialog({ open, title, onClose, children, footer, wide = false })
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={clsx('anim-rise flex max-h-[95vh] w-full flex-col rounded-t-2xl bg-white shadow-pop sm:rounded-2xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}
+        className={clsx('anim-rise flex max-h-[95vh] w-full flex-col rounded-t-3xl bg-white shadow-pop sm:rounded-3xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}
       >
         <div className="flex items-center justify-between gap-2 border-b border-line-soft px-6 py-4">
           <h2 id={titleId} className="text-xl font-bold text-ink">{title}</h2>
           <IconButton label={t('common.close')} icon={X} onClick={onClose} />
         </div>
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        <div className="overflow-y-auto px-6 py-6">{children}</div>
         {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-line-soft px-6 py-4">{footer}</div> : null}
       </div>
     </div>

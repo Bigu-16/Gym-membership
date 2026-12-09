@@ -38,8 +38,8 @@ function DailyChart({ days }) {
         </svg>
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-4">
-        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-sm bg-brand" aria-hidden="true" />{t('attendance.present')}</span>
-        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-sm border border-line bg-line-soft" aria-hidden="true" />{t('attendance.absent')}</span>
+        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-md bg-brand" aria-hidden="true" />{t('attendance.present')}</span>
+        <span className="inline-flex items-center gap-2"><span className="h-4 w-4 rounded-md border border-line bg-line-soft" aria-hidden="true" />{t('attendance.absent')}</span>
       </figcaption>
       <details className="mt-3">
         <summary className="min-h-[32px] cursor-pointer font-semibold text-brand">{t('reports.showTable')}</summary>
@@ -88,7 +88,7 @@ export default function Reports() {
     <>
       <PageHeader title={t('reports.title')} subtitle={t('payments.subtitle', { from: formatDate(range.start), to: formatDate(range.end) })} />
       <RangePicker value={range} onChange={setRange} />
-      <div className="mb-5 max-w-sm">
+      <div className="mb-6 max-w-sm">
         <Field label={t('students.class')}>
           <Select value={slotId} onChange={(e) => setSlotId(e.target.value)}>
             <option value="">{t('students.allClasses')}</option>
@@ -101,7 +101,7 @@ export default function Reports() {
       {r && !r.class_days ? <EmptyState icon={CalendarCheck} title={t('reports.empty')} text={t('reports.emptyHint')} /> : null}
       {r && r.class_days ? (
         <>
-          <section aria-label={t('reports.summary')} className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label={t('reports.summary')} className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
             <Stat label={t('reports.rate')} value={formatPercent(r.rate)} />
             <Stat label={t('reports.presentMarks')} value={formatNumber(r.present)} />
             <Stat label={t('reports.absentMarks')} value={formatNumber(r.absent)} />
@@ -113,7 +113,7 @@ export default function Reports() {
               <p className="mb-3 text-muted">{t('reports.missingHint')}</p>
               <ul className="flex flex-wrap gap-2">
                 {worrying.map((s) => (
-                  <li key={s.student_id} className="inline-flex items-center gap-2 rounded-lg border border-crit-strong bg-crit-soft px-3 py-1 font-semibold text-crit">
+                  <li key={s.student_id} className="inline-flex items-center gap-2 rounded-xl border border-crit-strong bg-crit-soft px-3 py-1 font-semibold text-crit">
                     <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                     {s.name} · {t('reports.missedN', { count: s.absent_streak, n: s.absent_streak })}
                   </li>

@@ -40,7 +40,7 @@ function LanguageToggle({ compact = false }) {
       lang={next}
       aria-label={t('app.switchLanguage')}
       className={clsx(
-        'inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 font-semibold text-brand transition-colors hover:bg-tint',
+        'inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 font-semibold text-brand transition-colors hover:bg-tint',
       )}
     >
       <Languages className="h-5 w-5" aria-hidden="true" />
@@ -54,7 +54,7 @@ function NavLinks({ current, onPick }) {
   return (
     <div className="flex flex-col gap-3">
       {['daily', 'manage'].map((group, gi) => (
-        <ul key={group} aria-label={t(`nav.group.${group}`)} className={clsx('flex flex-col gap-0.5', gi > 0 && 'border-t border-line-soft pt-3')}>
+        <ul key={group} aria-label={t(`nav.group.${group}`)} className={clsx('flex flex-col gap-1', gi > 0 && 'border-t border-line-soft pt-3')}>
           {NAV.filter((n) => n.group === group).map((item) => {
             const active = isActive(item.path, current);
             return (
@@ -64,7 +64,7 @@ function NavLinks({ current, onPick }) {
                   onClick={onPick}
                   aria-current={active ? 'page' : undefined}
                   className={clsx(
-                    'flex min-h-[44px] items-center gap-3 rounded-lg px-3 font-semibold transition-colors',
+                    'flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-semibold transition-colors',
                     active ? 'bg-tint text-brand' : 'text-muted hover:bg-page hover:text-ink',
                   )}
                 >
@@ -89,7 +89,7 @@ function UserCard({ user, onSignOut }) {
         <p className="truncate text-[0.9rem] text-muted">{t(user.role === 'admin' ? 'settings.roleAdmin' : 'settings.roleStaff')}</p>
       </div>
       <button type="button" onClick={onSignOut} aria-label={t('app.signOut')} title={t('app.signOut')}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-tint hover:text-ink">
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-tint hover:text-ink">
         <LogOut className="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
@@ -261,21 +261,21 @@ export default function App() {
 
           {/* Top bar: search, help and language are always in the same place */}
           <header className="no-print sticky top-0 z-30 border-b border-line-soft bg-white">
-            <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:px-6 lg:px-10">
+            <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-6 lg:px-10">
               <button type="button" onClick={() => setMenuOpen(true)} aria-label={t('app.openMenu')} aria-expanded={menuOpen}
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-tint lg:hidden">
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-tint lg:hidden">
                 <Menu className="h-6 w-6" aria-hidden="true" />
               </button>
               <p className="min-w-0 flex-1 truncate font-bold text-ink lg:hidden">{branchName}</p>
               <button type="button" onClick={() => setSearchOpen(true)} aria-label={t('search.title')} aria-keyshortcuts="Control+K Meta+K /"
-                className="flex h-11 min-w-[2.75rem] items-center justify-center gap-3 rounded-lg px-3 text-muted transition-colors hover:bg-tint hover:text-ink lg:flex-1 lg:justify-start lg:max-w-sm lg:border lg:border-line-soft">
+                className="flex h-11 min-w-[2.75rem] items-center justify-center gap-3 rounded-xl px-3 text-muted transition-colors hover:bg-tint hover:text-ink lg:flex-1 lg:justify-start lg:max-w-sm lg:border lg:border-line-soft">
                 <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span className="hidden flex-1 truncate text-left lg:inline">{t('search.placeholder')}</span>
                 <kbd className="hidden lg:inline">{searchLabel}</kbd>
               </button>
               <span className="hidden flex-1 lg:block" />
               <button type="button" onClick={() => setHelpOpen(true)} aria-label={t('help.title')} aria-keyshortcuts="?" title={t('help.title')}
-                className="flex h-11 items-center justify-center gap-2 rounded-lg px-2.5 font-semibold text-brand hover:bg-tint">
+                className="flex h-11 items-center justify-center gap-2 rounded-xl px-3 font-semibold text-brand hover:bg-tint">
                 <CircleHelp className="h-5 w-5" aria-hidden="true" /><span className="hidden sm:inline">{t('help.short')}</span>
               </button>
               <LanguageToggle compact />
@@ -294,7 +294,7 @@ export default function App() {
               const active = isActive(item.path, path);
               return (
                 <a key={item.path} href={`#${item.path}`} aria-current={active ? 'page' : undefined}
-                  className={clsx('flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-lg text-[0.85rem] font-semibold transition-colors', active ? 'text-brand' : 'text-muted hover:text-ink')}>
+                  className={clsx('flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl text-[0.85rem] font-semibold transition-colors', active ? 'text-brand' : 'text-muted hover:text-ink')}>
                   <item.icon className="h-6 w-6" aria-hidden="true" />
                   {t(item.key)}
                 </a>
@@ -309,20 +309,20 @@ export default function App() {
         <div className="anim-fade fixed inset-0 z-40 bg-[rgba(15,23,42,0.5)] lg:hidden" onClick={() => setMenuOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label={t('app.mainMenu')} onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => { if (e.key === 'Escape') setMenuOpen(false); }}
-            className="anim-slide flex h-full w-[85%] max-w-xs flex-col gap-5 overflow-y-auto bg-white p-4">
+            className="anim-slide flex h-full w-[85%] max-w-xs flex-col gap-6 overflow-y-auto bg-white p-4">
             <div className="flex items-center justify-between">
               <div className="flex min-w-0 items-center gap-3">
                 <img src="/logo.svg" alt="" className="h-9 w-9 shrink-0" />
                 <p className="truncate font-bold text-ink">{t('app.name')}</p>
               </div>
               <button type="button" autoFocus onClick={() => setMenuOpen(false)} aria-label={t('common.close')}
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-tint">
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-tint">
                 <X className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
             <nav aria-label={t('app.mainMenu')}><NavLinks current={path} onPick={() => setMenuOpen(false)} /></nav>
             <button type="button" onClick={() => { setMenuOpen(false); setHelpOpen(true); }}
-              className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 font-semibold text-muted hover:bg-page hover:text-ink">
+              className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-semibold text-muted hover:bg-page hover:text-ink">
               <CircleHelp className="h-5 w-5" aria-hidden="true" /> {t('help.title')}
             </button>
             <div className="mt-auto"><UserCard user={user} onSignOut={signOut} /></div>

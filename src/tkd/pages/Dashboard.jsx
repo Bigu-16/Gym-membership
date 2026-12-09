@@ -32,7 +32,7 @@ export default function Dashboard() {
         <div className="mb-6">
           <Notice tone="warn" icon={SettingsIcon}>
             <p className="font-semibold">{t('dashboard.setupTitle')}</p>
-            <ul className="mt-1 list-disc pl-5">
+            <ul className="mt-1 list-disc pl-6">
               {data.setup_needed.map((item) => <li key={item}>{t(`dashboard.setup.${item}`)}</li>)}
             </ul>
             <a href="#/settings" className="mt-2 inline-block font-semibold underline">{t('dashboard.openSettings')}</a>
@@ -43,15 +43,15 @@ export default function Dashboard() {
       <section aria-labelledby="today-heading" className="mb-6">
         <h2 id="today-heading" className="mb-3 text-base font-semibold text-ink">{t('dashboard.todaysClasses')}</h2>
         {data.today_slots.length ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {data.today_slots.map((s) => (
               <a key={s.slot_id} href={`#/attendance?slot=${s.slot_id}`}
-                className="flex flex-col gap-2 rounded-xl border border-line-soft bg-white p-4 transition-colors hover:border-brand">
+                className="flex flex-col gap-2 rounded-2xl border border-line-soft bg-white p-4 transition-colors hover:border-brand">
                 <SlotText slot={slotById[s.slot_id] || s} />
                 <p className="text-2xl font-bold tabular-nums text-ink">
                   {s.saved ? t('dashboard.presentOf', { present: s.present, total: s.expected }) : t('dashboard.kidsCount', { count: s.expected, n: s.expected })}
                 </p>
-                <span className={clsx('inline-flex items-center gap-1.5 font-semibold', s.saved ? 'text-muted' : 'text-brand')}>
+                <span className={clsx('inline-flex items-center gap-2 font-semibold', s.saved ? 'text-muted' : 'text-brand')}>
                   {s.saved ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <CalendarCheck className="h-5 w-5" aria-hidden="true" />}
                   {s.saved ? t('dashboard.attendanceTaken') : t('dashboard.takeAttendance')}
                 </span>
@@ -65,7 +65,7 @@ export default function Dashboard() {
         )}
       </section>
 
-      <section aria-label={t('dashboard.overview')} className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section aria-label={t('dashboard.overview')} className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label={t('dashboard.activeKids')} value={formatNumber(counts.active)} hint={t('dashboard.paidUp', { n: counts.paid })} />
         <Stat label={t('dashboard.endingSoon')} value={formatNumber(counts.expiring)} hint={t('dashboard.withinDays', { n: club.expiring_days })} />
         <Stat label={t('dashboard.expired')} value={formatNumber(counts.expired + counts.unpaid)} hint={counts.unpaid ? t('dashboard.neverPaid', { n: counts.unpaid }) : undefined} />
@@ -119,7 +119,7 @@ export default function Dashboard() {
                 <p className="mb-2 font-semibold text-ink">{t('dashboard.lowStock')}</p>
                 <ul className="flex flex-wrap gap-2">
                   {data.low_stock.map((s) => (
-                    <li key={s.size_id} className="rounded-md bg-warn-soft px-2 py-0.5 font-semibold text-warn">
+                    <li key={s.size_id} className="rounded-lg bg-warn-soft px-2 py-1 font-semibold text-warn">
                       {t('dashboard.sizeLeft', { size: s.label, n: s.in_stock })}{s.pending ? ` · ${t('dashboard.onTheWay', { n: s.pending })}` : ''}
                     </li>
                   ))}

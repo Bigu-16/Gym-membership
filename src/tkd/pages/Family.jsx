@@ -74,11 +74,11 @@ export default function Family({ id }) {
 
       <Card className="mb-6" title={t('family.contact')} headingLevel={2}>
         <div className="flex flex-wrap gap-3">
-          <a href={`tel:${g.phone}`} className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-brand px-4 font-semibold text-brand hover:bg-tint">
+          <a href={`tel:${g.phone}`} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-brand px-4 font-semibold text-brand hover:bg-tint">
             <Phone className="h-5 w-5" aria-hidden="true" /> {g.phone}
           </a>
           {g.phone_alt ? (
-            <a href={`tel:${g.phone_alt}`} className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-line px-4 font-semibold text-ink hover:bg-tint">
+            <a href={`tel:${g.phone_alt}`} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-line px-4 font-semibold text-ink hover:bg-tint">
               <Phone className="h-5 w-5" aria-hidden="true" /> {g.phone_alt}
             </a>
           ) : null}
@@ -87,9 +87,9 @@ export default function Family({ id }) {
       </Card>
 
       <h2 className="mb-3 text-xl font-bold text-ink">{t('family.kids')}</h2>
-      <div className="mb-8 grid gap-4 lg:grid-cols-2">
+      <div className="mb-6 grid gap-4 lg:grid-cols-2">
         {g.students.map((kid) => (
-          <article key={kid.id} className="rounded-xl border border-line-soft bg-white p-4" aria-labelledby={`kid-${kid.id}`}>
+          <article key={kid.id} className="rounded-2xl border border-line-soft bg-white p-4" aria-labelledby={`kid-${kid.id}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 id={`kid-${kid.id}`} className="text-lg font-bold text-ink">{kid.name}</h3>
@@ -227,7 +227,7 @@ function EditKidForm({ kid, onClose, onDone }) {
         <ChoiceGroup legend={t('enrol.class')} name="edit-slot" value={form.slot_id} onChange={set('slot_id')}
           options={activeSlots.map((s) => ({ value: String(s.id), label: <SlotText slot={s} inline /> }))} />
         <Field label={t('enrol.notes')} optional><Textarea value={form.notes} onChange={(e) => set('notes')(e.target.value)} /></Field>
-        <details className="rounded-lg border border-line-soft p-3">
+        <details className="rounded-xl border border-line-soft p-3">
           <summary className="min-h-[32px] cursor-pointer font-semibold">{t('family.fixExpiry')}</summary>
           <p className="my-2 text-muted">{t('family.fixExpiryHint')}</p>
           <DateField label={t('students.col.ends')} value={form.expiry_date} onChange={set('expiry_date')} required={false} />
@@ -290,7 +290,7 @@ function HistoryDialog({ kid, onClose }) {
             {d.attendance.length ? (
               <ul className="mt-3 flex flex-wrap gap-2" aria-label={t('family.lastClasses')}>
                 {d.attendance.slice(0, 24).map((a) => (
-                  <li key={a.date} className={clsx('rounded-md border px-2 py-1 text-[0.95rem] font-semibold',
+                  <li key={a.date} className={clsx('rounded-lg border px-2 py-1 text-[0.95rem] font-semibold',
                     a.status === 'present' ? 'border-transparent bg-tint text-brand' : 'border-line-soft bg-white text-muted')}>
                     {formatDate(a.date, { withYear: false })} · {t(`attendance.${a.status}`)}
                   </li>

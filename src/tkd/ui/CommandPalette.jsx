@@ -101,9 +101,9 @@ function PaletteBody({ onClose }) {
               aria-selected={i === current}
               onMouseEnter={() => setActive(i)}
               onClick={() => go(item)}
-              className={clsx('flex min-h-[52px] cursor-pointer items-center gap-3 rounded-2xl px-3 py-2', i === current ? 'bg-tint' : '')}
+              className={clsx('flex min-h-[52px] cursor-pointer items-center gap-3 rounded-3xl px-3 py-2', i === current ? 'bg-tint' : '')}
             >
-              <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', item.kind === 'kid' ? 'bg-brand text-white' : 'bg-page text-brand')}>
+              <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl', item.kind === 'kid' ? 'bg-brand text-white' : 'bg-page text-brand')}>
                 <item.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ function PaletteBody({ onClose }) {
             <li className="px-3 py-8 text-center text-muted">{searching ? t('common.loading') : t('search.none', { q: query })}</li>
           ) : null}
         </ul>
-        <p className="hidden border-t border-line-soft bg-page px-4 py-2.5 text-[0.95rem] text-muted sm:block">
+        <p className="hidden border-t border-line-soft bg-page px-4 py-3 text-[0.95rem] text-muted sm:block">
           <kbd>↑</kbd> <kbd>↓</kbd> {t('search.hintMove')} · <kbd>Enter</kbd> {t('search.hintOpen')}
         </p>
       </div>

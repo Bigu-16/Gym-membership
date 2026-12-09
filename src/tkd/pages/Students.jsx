@@ -42,7 +42,7 @@ export default function Students({ params }) {
         subtitle={data ? t('students.count', { count: data.length, n: data.length }) : undefined}
       />
 
-      <div className="mb-4 grid gap-3 md:grid-cols-[2fr_1fr]">
+      <div className="mb-4 grid gap-4 md:grid-cols-[2fr_1fr]">
         <Field label={t('students.search')} hideLabel>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function Students({ params }) {
         </Field>
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label={t('students.filterBy')}>
+      <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label={t('students.filterBy')}>
         {FILTERS.map((f) => (
           <button key={f.value} type="button" aria-pressed={status === f.value} onClick={() => setStatus(f.value)}
             className={clsx('min-h-[44px] rounded-full border px-4 font-semibold',
@@ -78,7 +78,7 @@ export default function Students({ params }) {
       {data && data.length ? (
         <>
           {/* Wide screens: table */}
-          <div className="hidden overflow-x-auto rounded-xl border border-line-soft bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-2xl border border-line-soft bg-white md:block">
             <table className="w-full text-left">
               <caption className="sr-only">{t('students.title')}</caption>
               <thead className="bg-page">
@@ -116,10 +116,10 @@ export default function Students({ params }) {
           <ul className="flex flex-col gap-3 md:hidden">
             {data.map((kid) => (
               <li key={kid.id}>
-                <a href={`#/family/${kid.guardian_id}`} className="block rounded-xl border border-line-soft bg-white p-4">
+                <a href={`#/family/${kid.guardian_id}`} className="block rounded-2xl border border-line-soft bg-white p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-lg font-bold text-brand">{kid.name}</p>
-                    {kid.uniform_size ? <span className="rounded-md bg-tint px-2 font-semibold text-brand">{t('students.sizeN', { n: kid.uniform_size })}</span> : null}
+                    {kid.uniform_size ? <span className="rounded-lg bg-tint px-2 font-semibold text-brand">{t('students.sizeN', { n: kid.uniform_size })}</span> : null}
                   </div>
                   <p className="text-muted">{kid.guardian_name} · {kid.guardian_phone}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">

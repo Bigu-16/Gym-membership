@@ -32,7 +32,7 @@ export default function Uniforms({ params }) {
           </>
         )}
       />
-      <section aria-label={t('uniforms.summary')} className="mb-6 grid gap-3 sm:grid-cols-3">
+      <section aria-label={t('uniforms.summary')} className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat label={t('uniforms.ordered')} value={formatNumber(totals.pending)} hint={t('uniforms.orderedHint')} />
         <Stat label={t('uniforms.inStock')} value={formatNumber(totals.stock)} hint={t('uniforms.inStockHint')} />
         <Stat label={t('uniforms.sold')} value={formatNumber(totals.sold)} hint={t('uniforms.soldHint')} />
@@ -63,7 +63,7 @@ function StockTable({ sizes, onCount, onEdit }) {
   const { t, formatMoney } = useI18n();
   if (!sizes.length) return <EmptyState icon={Shirt} title={t('uniforms.noSizes')} />;
   return (
-    <div className="overflow-x-auto rounded-xl border border-line-soft bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-line-soft bg-white">
       <table className="w-full text-left">
         <caption className="sr-only">{t('uniforms.tabStock')}</caption>
         <thead className="bg-page">
@@ -82,7 +82,7 @@ function StockTable({ sizes, onCount, onEdit }) {
               </th>
               <td className="px-4 py-3 text-right tabular-nums">{s.pending || '—'}</td>
               <td className="px-4 py-3 text-right">
-                <span className={clsx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-bold tabular-nums',
+                <span className={clsx('inline-flex items-center gap-2 rounded-full px-3 py-1 font-bold tabular-nums',
                   s.in_stock === 0 ? 'bg-crit-soft text-crit' : s.low ? 'bg-warn-soft text-warn' : 'text-ink')}>
                   {s.low ? <AlertTriangle className="h-4 w-4" aria-hidden="true" /> : null}
                   {s.in_stock}
@@ -124,14 +124,14 @@ function Orders({ sizes, onChange, onNew }) {
         <li key={o.id}>
           <Card as="article" headingLevel={3}
             title={`${t('uniforms.orderN', { n: o.id })}${o.supplier ? ` · ${o.supplier}` : ''}`}
-            action={<span className={clsx('rounded-full border px-3 py-0.5 font-semibold', tone[o.status])}>{t(`uniforms.status.${o.status}`)}</span>}>
+            action={<span className={clsx('rounded-full border px-3 py-1 font-semibold', tone[o.status])}>{t(`uniforms.status.${o.status}`)}</span>}>
             <p className="text-muted">
               {t('uniforms.orderedOn', { date: formatDate(o.ordered_on) })}
               {o.received_on ? ` · ${t('uniforms.receivedOn', { date: formatDate(o.received_on) })}` : ''}
               {' · '}{t('uniforms.pieces', { count: o.total_quantity, n: o.total_quantity })}
             </p>
             <ul className="mt-2 flex flex-wrap gap-2">
-              {o.lines.map((l) => <li key={l.size_id} className="rounded-md bg-page px-2 py-1 font-semibold">{t('uniforms.sizeQty', { size: l.size, n: l.quantity })}</li>)}
+              {o.lines.map((l) => <li key={l.size_id} className="rounded-lg bg-page px-2 py-1 font-semibold">{t('uniforms.sizeQty', { size: l.size, n: l.quantity })}</li>)}
             </ul>
             {o.note ? <p className="mt-2">{o.note}</p> : null}
             {o.status === 'ordered' ? (
@@ -171,7 +171,7 @@ function Sales({ onChange }) {
   if (!sales.data.length) return <EmptyState icon={Shirt} title={t('uniforms.noSales')} />;
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border border-line-soft bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-line-soft bg-white">
         <table className="w-full text-left">
           <caption className="sr-only">{t('uniforms.tabSales')}</caption>
           <thead className="bg-page"><tr>

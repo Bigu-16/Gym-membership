@@ -19,13 +19,13 @@ export function ToastProvider({ children }) {
         {items.map((item) => (
           <div
             key={item.id}
-            className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-lg border px-4 py-3 shadow-lg ${
+            className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border px-4 py-3 shadow-lg ${
               item.tone === 'ok' ? 'border-line-soft bg-white text-ink' : 'border-crit-strong bg-crit-soft text-crit'
             }`}
           >
             {item.tone === 'ok' ? <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> : <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />}
             <p className="flex-1 font-semibold">{item.message}</p>
-            <button type="button" onClick={() => dismiss(item.id)} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/60" aria-label="×">
+            <button type="button" onClick={() => dismiss(item.id)} className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-white/60" aria-label="×">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>

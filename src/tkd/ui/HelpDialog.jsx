@@ -31,7 +31,7 @@ export default function HelpDialog({ open, onClose, page }) {
           </h3>
           <ul className="flex flex-col gap-2">
             {tips.map((tip) => (
-              <li key={tip} className="rounded-xl bg-page px-4 py-2.5">{tip}</li>
+              <li key={tip} className="rounded-2xl bg-page px-4 py-3">{tip}</li>
             ))}
           </ul>
         </section>
@@ -40,8 +40,8 @@ export default function HelpDialog({ open, onClose, page }) {
           <h3 id="help-colours" className="mb-2 text-lg font-bold text-ink">{t('help.colours')}</h3>
           <dl className="grid gap-2 sm:grid-cols-2">
             {colours.map((c) => (
-              <div key={c.label} className="flex items-start gap-3 rounded-xl border border-line-soft p-3">
-                <dt className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-[0.9rem] font-semibold ${c.cls}`}>
+              <div key={c.label} className="flex items-start gap-3 rounded-2xl border border-line-soft p-3">
+                <dt className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-2 py-1 text-[0.9rem] font-semibold ${c.cls}`}>
                   <c.icon className="h-4 w-4" aria-hidden="true" />{c.label}
                 </dt>
                 <dd className="text-[0.95rem] text-muted">{c.text}</dd>
@@ -54,7 +54,7 @@ export default function HelpDialog({ open, onClose, page }) {
           <h3 id="help-keys" className="mb-2 text-lg font-bold text-ink">{t('help.shortcuts')}</h3>
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {shortcuts.map(([keys, label]) => (
-              <div key={keys.join('+')} className="flex items-center justify-between gap-3 border-b border-line-soft py-1.5">
+              <div key={keys.join('+')} className="flex items-center justify-between gap-3 border-b border-line-soft py-2">
                 <dt>{label}</dt>
                 <dd className="flex gap-1">{keys.map((k) => <kbd key={k}>{k}</kbd>)}</dd>
               </div>

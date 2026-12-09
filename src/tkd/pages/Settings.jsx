@@ -20,7 +20,7 @@ function DayPicker({ legend, value, onChange }) {
         {DAYS.map((d) => {
           const on = value.includes(d);
           return (
-            <label key={d} className={clsx('flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 font-semibold',
+            <label key={d} className={clsx('flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border px-3 font-semibold',
               on ? 'border-brand bg-tint text-brand' : 'border-line bg-white text-ink')}>
               <input type="checkbox" className="h-5 w-5 accent-[var(--brand)]" checked={on}
                 onChange={(e) => onChange(e.target.checked ? [...value, d].sort() : value.filter((x) => x !== d))} />
@@ -101,7 +101,7 @@ function BranchForm() {
         </div>
       </Card>
       <Card title={t('settings.seasons')}>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <p className="text-muted">{t('settings.seasonsHelp')}</p>
           <div className="grid gap-4 md:grid-cols-2">
             <MonthDay label={t('settings.summerStart')} value={form.summer_start} onChange={set('summer_start')} />
@@ -191,7 +191,7 @@ function ClassesPanel() {
       <p className="mb-4 text-muted">{t('settings.classesHelp')}</p>
       <ul className="flex flex-col gap-2">
         {slots.map((s) => (
-          <li key={s.id} className={clsx('flex flex-wrap items-center gap-3 rounded-lg border border-line-soft p-3', !s.is_active && 'opacity-70')}>
+          <li key={s.id} className={clsx('flex flex-wrap items-center gap-3 rounded-xl border border-line-soft p-3', !s.is_active && 'opacity-70')}>
             <div className="min-w-0 flex-1">
               <SlotText slot={s} />
               <p className="text-[0.95rem] text-muted">{s.weekdays.length === 7 ? t('settings.everyClassDay') : t('settings.notOn', { days: DAYS.filter((d) => !s.weekdays.includes(d)).map((d) => t(`weekdays.long.${d}`)).join(', ') })}</p>
@@ -295,7 +295,7 @@ function StaffPanel() {
       <ErrorNote error={users.error} onRetry={users.reload} />
       <ul className="flex flex-col gap-2">
         {(users.data || []).map((u) => (
-          <li key={u.id} className={clsx('flex flex-wrap items-center gap-3 rounded-lg border border-line-soft p-3', !u.is_active && 'opacity-70')}>
+          <li key={u.id} className={clsx('flex flex-wrap items-center gap-3 rounded-xl border border-line-soft p-3', !u.is_active && 'opacity-70')}>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{u.full_name}{u.id === user.id ? ` (${t('settings.you')})` : ''}</p>
               <p className="text-[0.95rem] text-muted">{u.email} · {u.role === 'admin' ? t('settings.roleAdmin') : t('settings.roleStaff')}{u.is_active ? '' : ` · ${t('settings.disabled')}`}</p>

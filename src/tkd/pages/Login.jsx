@@ -30,7 +30,7 @@ export default function Login({ onSignedIn }) {
     <div className="flex min-h-screen flex-col bg-white">
       <div className="flex justify-end p-4">
         <button type="button" onClick={() => setLang(lang === 'en' ? 'am' : 'en')} lang={lang === 'en' ? 'am' : 'en'}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 font-semibold text-brand hover:bg-tint">
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 font-semibold text-brand hover:bg-tint">
           <Languages className="h-5 w-5" aria-hidden="true" />
           {lang === 'en' ? 'አማርኛ' : 'English'}
         </button>
@@ -44,7 +44,7 @@ export default function Login({ onSignedIn }) {
               <p className="mt-1 text-muted">{t('login.subtitle')}</p>
             </div>
           </div>
-            <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+            <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
               <Field label={t('login.email')} required>
                 <Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
@@ -54,7 +54,7 @@ export default function Login({ onSignedIn }) {
                 </Field>
                 <button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword}
                   aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
-                  className="absolute bottom-0.5 right-1 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-tint hover:text-ink">
+                  className="absolute bottom-0 right-0 flex h-12 w-12 items-center justify-center rounded-r-xl text-muted hover:bg-tint hover:text-ink">
                   {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
                 </button>
               </div>
