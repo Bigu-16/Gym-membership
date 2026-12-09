@@ -10,6 +10,18 @@ const read = (store, key) => {
 
 export const rememberedAppKind = () => (read(window.localStorage, KIND_KEY) === 'taekwondo' ? 'taekwondo' : 'gym');
 
+// The taekwondo club signs in at its own address (/taekwondo); the gym keeps the main address (/).
+export const TKD_PATH = '/taekwondo';
+export const pathKind = () => (window.location.pathname.replace(/\/+$/, '') === TKD_PATH ? 'taekwondo' : 'gym');
+
+/** Put the address bar on the right app's address without reloading (keeps the #/page part). */
+export function showAddressFor(kind) {
+  const path = kind === 'taekwondo' ? TKD_PATH : '/';
+  if (window.location.pathname.replace(/\/+$/, '') !== path.replace(/\/+$/, '')) {
+    window.history.replaceState(window.history.state, '', `${path}${window.location.search}${window.location.hash}`);
+  }
+}
+
 /** 'gym' | 'taekwondo' for the signed-in account, or null when nobody is signed in. */
 export async function appKindFromServer() {
   const token = read(window.sessionStorage, TOKEN_KEY);

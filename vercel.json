@@ -1,4 +1,8 @@
 {
+  "rewrites": [
+    { "source": "/taekwondo", "destination": "/index.html" },
+    { "source": "/taekwondo/", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

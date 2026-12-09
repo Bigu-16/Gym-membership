@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { appKindFromServer, rememberedAppKind } from './appKind';
+import { appKindFromServer, pathKind, rememberedAppKind, showAddressFor } from './appKind';
 
 // Each tenant (gym) has its own app. They share nothing but this loader and the sign-in API:
 // the server says which tenant the signed-in account belongs to, and only that app is loaded.
@@ -15,8 +15,13 @@ export default function Root() {
   useEffect(() => {
     let alive = true;
     appKindFromServer().then((fromServer) => {
-      // Not signed in yet: show the login screen of the app last used on this computer.
-      if (alive) setKind(fromServer || rememberedAppKind());
+      if (!alive) return;
+      // Signed in: the account decides. Not signed in: the address decides (/taekwondo or /),
+      // except that a computer last used by the taekwondo desk goes straight to its sign-in page.
+      const signedOut = pathKind() === 'gym' && rememberedAppKind() === 'taekwondo' ? 'taekwondo' : pathKind();
+      const next = fromServer || signedOut;
+      showAddressFor(next);
+      setKind(next);
     });
     return () => { alive = false; };
   }, []);
