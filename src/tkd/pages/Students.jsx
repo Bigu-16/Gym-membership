@@ -95,10 +95,7 @@ export default function Students({ params }) {
                       <a href={`#/family/${kid.guardian_id}`} className="font-semibold text-brand underline underline-offset-2">{kid.name}</a>
                       {kid.age ? <span className="block text-[0.95rem] text-muted">{t('students.age', { n: kid.age })}</span> : null}
                     </td>
-                    <td className="px-4 py-3">
-                      {kid.guardian_name}
-                      <a href={`tel:${kid.guardian_phone}`} className="block text-[0.95rem] text-muted underline">{kid.guardian_phone}</a>
-                    </td>
+                    <td className="px-4 py-3">{kid.guardian_name}</td>
                     <td className="px-4 py-3"><SlotText slot={slotById[kid.slot_id]} /></td>
                     <td className="px-4 py-3 font-semibold">{kid.uniform_size || '—'}</td>
                     <td className="px-4 py-3">
@@ -121,7 +118,7 @@ export default function Students({ params }) {
                     <p className="text-lg font-bold text-brand">{kid.name}</p>
                     {kid.uniform_size ? <span className="rounded-lg bg-tint px-2 font-semibold text-brand">{t('students.sizeN', { n: kid.uniform_size })}</span> : null}
                   </div>
-                  <p className="text-muted">{kid.guardian_name} · {kid.guardian_phone}</p>
+                  <p className="text-muted">{kid.guardian_name}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <StatusBadge status={kid.status} daysLeft={kid.days_left} compact />
                     <span className="text-muted">{formatSlot(slotById[kid.slot_id])}</span>

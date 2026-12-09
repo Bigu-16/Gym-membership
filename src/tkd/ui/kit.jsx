@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronRight, Clock, Loader2, MinusCircle, X, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Clock, Loader2, MinusCircle, MoreHorizontal, X, XCircle } from 'lucide-react';
 import clsx from 'clsx';
 import { useI18n } from '../i18n/context';
 
@@ -192,11 +192,21 @@ export function PageHeader({ title, subtitle, actions, crumbs }) {
   );
 }
 
+/** A row of plain figures (title over number) split by thin dividers, with a rule underneath. */
+export function StatRow({ label, children, className }) {
+  return (
+    <section aria-label={label}
+      className={clsx('mb-8 grid grid-cols-2 gap-y-6 border-b border-line-soft pb-8 sm:flex sm:divide-x sm:divide-line-soft', className)}>
+      {children}
+    </section>
+  );
+}
+
 export function Stat({ label, value, hint }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-line-soft bg-white p-4 sm:p-6">
-      <p className="text-[0.95rem] font-medium text-muted">{label}</p>
-      <p className="text-[1.75rem] font-bold leading-none text-ink tabular-nums">{value}</p>
+    <div className="flex flex-col gap-1 sm:flex-1 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+      <p className="text-[0.95rem] text-muted">{label}</p>
+      <p className="text-4xl font-bold tracking-tight text-ink tabular-nums">{value}</p>
       {hint ? <p className="text-[0.95rem] text-muted">{hint}</p> : null}
     </div>
   );
@@ -426,5 +436,48 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
     >
       {children}
     </Dialog>
+  );
+}
+
+/** A "More" button that opens a short list of actions. Closes on Escape, outside click or after choosing. */
+export function MoreMenu({ label, items }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const button = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    box.current?.querySelector('[role="menuitem"]')?.focus();
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const onMenuKey = (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const list = [...box.current.querySelectorAll('[role="menuitem"]')];
+    const i = list.indexOf(document.activeElement);
+    list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus();
+  };
+  return (
+    <div ref={box} className="relative">
+      <IconButton ref={button} label={label} icon={MoreHorizontal} aria-haspopup="menu" aria-expanded={open}
+        className="h-11 w-11 border border-line" onClick={() => setOpen((v) => !v)} />
+      {open ? (
+        <ul role="menu" aria-label={label} onKeyDown={onMenuKey}
+          className="anim-fade absolute right-0 top-full z-30 mt-2 min-w-[208px] rounded-xl border border-line-soft bg-white p-1 shadow-pop">
+          {items.filter(Boolean).map((item) => (
+            <li key={item.label} role="none">
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); item.onClick(); }}
+                className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left font-medium text-ink hover:bg-page focus:bg-page">
+                {item.icon ? <item.icon className="h-5 w-5 text-muted" aria-hidden="true" /> : null}
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { History, Pencil, Phone, RotateCcw, Shirt, Undo2, UserMinus, UserPlus, Wallet } from 'lucide-react';
+import { Copy, History, Merge, Pencil, Phone, RotateCcw, Shirt, Undo2, UserMinus, UserPlus, Wallet } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '../lib/api';
 import { useApp } from '../lib/appContext';
@@ -7,11 +7,13 @@ import { useAsync } from '../lib/useAsync';
 import { navigate } from '../lib/router';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../ui/toastContext';
-import { Button, Card, ChoiceGroup, Dialog, ErrorNote, Field, Input, Loading, Meter, PageHeader, Select, StatusBadge, Textarea } from '../ui/kit';
+import { Button, Card, ChoiceGroup, Dialog, ErrorNote, Field, IconButton, Input, Loading, Meter, MoreMenu, PageHeader, Select, StatusBadge, Textarea } from '../ui/kit';
 import { DateField, RenewDialog, SellDialog, SlotText } from '../ui/shared';
+import MergeFamilyDialog from '../ui/MergeFamilyDialog';
+import { displayPhone, hasRealPhone } from '../lib/phone';
 
 export default function Family({ id }) {
-  const { t, formatDate, formatMoney } = useI18n();
+  const { t, formatDate, formatMoney, formatSlot } = useI18n();
   const { slotById, club } = useApp();
   const toast = useToast();
   const family = useAsync(() => api.guardian(id), [id, club?.id]);
@@ -20,6 +22,7 @@ export default function Family({ id }) {
   const [selling, setSelling] = useState(null);
   const [editingKid, setEditingKid] = useState(null);
   const [editingParent, setEditingParent] = useState(false);
+  const [merging, setMerging] = useState(false);
   const [history, setHistory] = useState(null);
   const [confirmUndo, setConfirmUndo] = useState(null);
 
@@ -39,6 +42,14 @@ export default function Family({ id }) {
   const g = family.data;
   const active = g.students.filter((s) => s.is_active);
   const kidName = Object.fromEntries(g.students.map((s) => [s.id, s.name]));
+  const phones = [g.phone, g.phone_alt].filter(hasRealPhone);
+
+  const copy = async (phone) => {
+    try {
+      await navigator.clipboard.writeText(displayPhone(phone).replace(/ /g, ''));
+      toast.success(t('family.copied', { phone: displayPhone(phone) }));
+    } catch { toast.error(t('family.copyFailed')); }
+  };
 
   const setActive = async (kid, isActive) => {
     try {
@@ -67,63 +78,64 @@ export default function Family({ id }) {
           <>
             <Button variant="secondary" icon={Pencil} onClick={() => setEditingParent(true)}>{t('family.editParent')}</Button>
             <Button variant="secondary" icon={UserPlus} onClick={() => navigate(`/enrol?guardian=${g.id}`)}>{t('family.addKid')}</Button>
+            <Button variant="secondary" icon={Merge} onClick={() => setMerging(true)}>{t('family.merge')}</Button>
             {active.length ? <Button icon={Wallet} onClick={() => setPaying(active)}>{active.length > 1 ? t('family.payAll') : t('pay.pay')}</Button> : null}
           </>
         )}
       />
 
-      <Card className="mb-6" title={t('family.contact')} headingLevel={2}>
-        <div className="flex flex-wrap gap-3">
-          <a href={`tel:${g.phone}`} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-brand px-4 font-semibold text-brand hover:bg-tint">
-            <Phone className="h-5 w-5" aria-hidden="true" /> {g.phone}
-          </a>
-          {g.phone_alt ? (
-            <a href={`tel:${g.phone_alt}`} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-line px-4 font-semibold text-ink hover:bg-tint">
-              <Phone className="h-5 w-5" aria-hidden="true" /> {g.phone_alt}
-            </a>
-          ) : null}
-        </div>
+      <section aria-labelledby="contact-heading" className="mb-8 border-b border-line-soft pb-8">
+        <h2 id="contact-heading" className="mb-3 text-base font-semibold text-ink">{t('family.contact')}</h2>
+        {phones.length ? (
+          <ul className="flex flex-wrap gap-3">
+            {phones.map((p) => (
+              <li key={p} className="inline-flex items-center rounded-xl border border-line">
+                <a href={`tel:${p}`} className="inline-flex min-h-[48px] items-center gap-2 px-4 font-semibold tabular-nums text-ink hover:text-brand">
+                  <Phone className="h-5 w-5 text-muted" aria-hidden="true" /> {displayPhone(p)}
+                </a>
+                <IconButton label={t('family.copyPhone', { phone: displayPhone(p) })} icon={Copy}
+                  className="h-12 w-12 rounded-l-none border-l border-line" onClick={() => copy(p)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">
+            {t('family.noPhone')}{' '}
+            <button type="button" className="font-semibold text-brand underline" onClick={() => setEditingParent(true)}>{t('family.addPhone')}</button>
+          </p>
+        )}
         {g.notes ? <p className="mt-3 text-muted">{g.notes}</p> : null}
-      </Card>
+      </section>
 
-      <h2 className="mb-3 text-xl font-bold text-ink">{t('family.kids')}</h2>
-      <div className="mb-6 grid gap-4 lg:grid-cols-2">
-        {g.students.map((kid) => (
-          <article key={kid.id} className="rounded-2xl border border-line-soft bg-white p-4" aria-labelledby={`kid-${kid.id}`}>
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 id={`kid-${kid.id}`} className="text-lg font-bold text-ink">{kid.name}</h3>
-                <p className="text-muted">{[kid.age ? t('students.age', { n: kid.age }) : null, kid.uniform_size ? t('students.sizeN', { n: kid.uniform_size }) : null].filter(Boolean).join(' · ') || ' '}</p>
+      <section aria-labelledby="kids-heading" className="mb-8">
+        <h2 id="kids-heading" className="mb-2 text-base font-semibold text-ink">{t('family.kids')}</h2>
+        <ul>
+          {g.students.map((kid) => (
+            <li key={kid.id} className={clsx('flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line-soft py-4 last:border-0', !kid.is_active && 'text-muted')}>
+              <div className="min-w-[176px] flex-1">
+                <h3 className="font-semibold text-ink">{kid.name}</h3>
+                <p className="text-[0.95rem] text-muted">
+                  {[formatSlot(slotById[kid.slot_id]), kid.uniform_size ? t('students.sizeN', { n: kid.uniform_size }) : null].filter(Boolean).join(' · ')}
+                </p>
               </div>
-              <StatusBadge status={kid.status} daysLeft={kid.days_left} />
-            </div>
-            <dl className="mt-3 grid grid-cols-2 gap-3">
-              <div><dt className="text-[0.95rem] text-muted">{t('students.col.class')}</dt><dd><SlotText slot={slotById[kid.slot_id]} /></dd></div>
-              <div>
-                <dt className="text-[0.95rem] text-muted">{t('students.col.ends')}</dt>
-                <dd className="font-semibold">{formatDate(kid.expiry_date)}</dd>
-                {kid.classes_left !== null ? <dd className="text-[0.95rem] text-muted">{t('status.classesLeft', { count: kid.classes_left, n: kid.classes_left })}</dd> : null}
-              </div>
-            </dl>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {kid.is_active ? (
-                <>
-                  <Button size="sm" icon={Wallet} onClick={() => setPaying([kid])}>{t('pay.pay')}</Button>
-                  <Button size="sm" variant="secondary" icon={Shirt} onClick={() => setSelling(kid)}>{t('uniforms.sell')}</Button>
-                  <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditingKid(kid)}>{t('common.edit')}</Button>
-                  <Button size="sm" variant="ghost" icon={History} onClick={() => setHistory(kid)}>{t('family.history')}</Button>
-                  <Button size="sm" variant="ghost" icon={UserMinus} onClick={() => setActive(kid, false)}>{t('family.markLeft')}</Button>
-                </>
-              ) : (
-                <>
+              <StatusBadge status={kid.is_active ? kid.status : 'inactive'} daysLeft={kid.days_left} />
+              <div className="flex items-center gap-2">
+                {kid.is_active ? (
+                  <Button size="sm" variant="secondary" icon={Wallet} onClick={() => setPaying([kid])}>{t('pay.pay')}</Button>
+                ) : (
                   <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => setActive(kid, true)}>{t('family.bringBack')}</Button>
-                  <Button size="sm" variant="ghost" icon={History} onClick={() => setHistory(kid)}>{t('family.history')}</Button>
-                </>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
+                )}
+                <MoreMenu label={t('family.moreFor', { name: kid.name })} items={[
+                  kid.is_active && { label: t('uniforms.sell'), icon: Shirt, onClick: () => setSelling(kid) },
+                  kid.is_active && { label: t('common.edit'), icon: Pencil, onClick: () => setEditingKid(kid) },
+                  { label: t('family.history'), icon: History, onClick: () => setHistory(kid) },
+                  kid.is_active && { label: t('family.markLeft'), icon: UserMinus, onClick: () => setActive(kid, false) },
+                ]} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <Card title={t('family.payments')}>
         {fees.data && fees.data.length ? (
@@ -156,6 +168,7 @@ export default function Family({ id }) {
       <RenewDialog open={Boolean(paying)} students={paying || []} onClose={() => setPaying(null)} onDone={reloadAll} />
       <SellDialog open={Boolean(selling)} student={selling} onClose={() => setSelling(null)} onDone={reloadAll} />
       <EditKidDialog kid={editingKid} onClose={() => setEditingKid(null)} onDone={family.reload} />
+      <MergeFamilyDialog open={merging} guardian={g} onClose={() => setMerging(false)} onDone={reloadAll} />
       <EditParentDialog open={editingParent} guardian={g} onClose={() => setEditingParent(false)} onDone={family.reload} />
       <HistoryDialog kid={history} onClose={() => setHistory(null)} />
       <Dialog
@@ -246,7 +259,7 @@ function EditParentForm({ open, guardian, onClose, onDone }) {
   void open;
   const { t } = useI18n();
   const toast = useToast();
-  const [form, setForm] = useState(() => ({ name: guardian.name, phone: guardian.phone, phone_alt: guardian.phone_alt || '', notes: guardian.notes || '' }));
+  const [form, setForm] = useState(() => ({ name: guardian.name, phone: hasRealPhone(guardian.phone) ? guardian.phone : '', phone_alt: guardian.phone_alt || '', notes: guardian.notes || '' }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));

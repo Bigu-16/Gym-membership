@@ -331,5 +331,59 @@ async def test_dashboard_and_money_report(client, tenants):
     assert dash["counts"]["active"] == 2
     assert dash["money_month"]["fees"] == "2000.00"
     assert dash["money_month"]["by_method"]["telebirr"]["fees"] == "2000.00"
+    assert dash["paid_month"] == 2
+    assert dash["last_class"] is None or dash["last_class"]["present"] == 0
     assert "uniform_price" in dash["setup_needed"]
     assert {s["label"] for s in dash["low_stock"]} >= {"55", "100"}
+
+
+# ----- Merging families -----------------------------------------------------------------
+
+
+async def test_merging_moves_kids_and_payments_and_removes_the_duplicate(client, tenants):
+    first = (await enrol(client)).json()
+    current = await slots(client)
+    second = (await enrol(client, phone="0922334455", kids=[{"name": "Saba Abebe", "slot_id": current[1]["id"]}])).json()
+    keep, drop = first["guardian"]["id"], second["guardian"]["id"]
+
+    merged = await client.post(f"{API}/guardians/{keep}/merge", json={"source_id": drop})
+    assert merged.status_code == 200, merged.text
+    body = merged.json()
+    assert sorted(s["name"] for s in body["students"]) == ["Liya Abebe", "Nahom Abebe", "Saba Abebe"]
+    # This family keeps its own phone; the other family's phone becomes the second number.
+    assert body["phone"] == "+251911223344" and body["phone_alt"] == "+251922334455"
+    # Saba's payment now belongs to the kept family, and the duplicate is gone.
+    fees = (await client.get(f"{API}/fees", params={"guardian_id": keep, "start": "2000-01-01"})).json()
+    assert len(fees) == 3
+    assert (await client.get(f"{API}/guardians/{drop}")).status_code == 404
+
+
+async def test_merging_into_a_placeholder_parent_takes_the_real_phone(client, tenants, session_factory):
+    from app.models import Guardian
+
+    club = tenants[0][0]
+    current = await slots(client)
+    async with session_factory() as db:
+        bind_tenant(db, club.id)
+        placeholder = Guardian(name="Parent of Kal", phone="TBA-001")
+        db.add(placeholder)
+        await db.flush()
+        db.add(Student(guardian_id=placeholder.id, slot_id=current[0]["id"], name="Kal", joined_on=date(2026, 11, 7)))
+        await db.commit()
+        target = placeholder.id
+    real = (await enrol(client)).json()["guardian"]["id"]
+
+    body = (await client.post(f"{API}/guardians/{target}/merge", json={"source_id": real})).json()
+    assert body["name"] == "Parent of Kal"
+    assert body["phone"] == "+251911223344" and body["phone_alt"] is None
+    assert len(body["students"]) == 3
+
+
+async def test_merge_refuses_itself_and_other_clubs(client, tenants):
+    mine = (await enrol(client)).json()["guardian"]["id"]
+    assert (await client.post(f"{API}/guardians/{mine}/merge", json={"source_id": mine})).status_code == 400
+    act_as(tenants[1][1])
+    theirs = (await enrol(client)).json()["guardian"]["id"]
+    act_as(tenants[0][1])
+    assert (await client.post(f"{API}/guardians/{mine}/merge", json={"source_id": theirs})).status_code == 404
+    assert (await client.get(f"{API}/guardians/{mine}")).json()["students"][0]["name"] == "Liya Abebe"

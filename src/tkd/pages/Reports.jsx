@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { useApp } from '../lib/appContext';
 import { useAsync } from '../lib/useAsync';
 import { useI18n } from '../i18n/context';
-import { Card, EmptyState, ErrorNote, Field, Loading, Meter, PageHeader, Select, Stat } from '../ui/kit';
+import { Card, EmptyState, ErrorNote, Field, Loading, Meter, PageHeader, Select, Stat, StatRow } from '../ui/kit';
 import { RangePicker } from '../ui/RangePicker';
 import { PRESETS } from '../lib/ranges';
 
@@ -101,12 +101,12 @@ export default function Reports() {
       {r && !r.class_days ? <EmptyState icon={CalendarCheck} title={t('reports.empty')} text={t('reports.emptyHint')} /> : null}
       {r && r.class_days ? (
         <>
-          <section aria-label={t('reports.summary')} className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <StatRow label={t('reports.summary')}>
             <Stat label={t('reports.rate')} value={formatPercent(r.rate)} />
             <Stat label={t('reports.presentMarks')} value={formatNumber(r.present)} />
             <Stat label={t('reports.absentMarks')} value={formatNumber(r.absent)} />
             <Stat label={t('reports.classDays')} value={formatNumber(r.class_days)} />
-          </section>
+          </StatRow>
 
           {worrying.length ? (
             <Card title={t('reports.missingTitle')} className="mb-6">

@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -15,6 +15,7 @@ from app.schemas.people import (
     EnrolmentIn,
     EnrolmentOut,
     FeePaymentOut,
+    GuardianMergeIn,
     GuardianOut,
     GuardianUpdate,
     PaymentIn,
@@ -174,6 +175,57 @@ async def update_guardian(
     record_audit(db, user, "parent_updated", "guardian", guardian.id, f"Updated parent {guardian.name}", {"fields": sorted(updates)}, club_id=club.id)
     await db.commit()
     return await _guardian_out(db, guardian.id, club)
+
+
+def _is_real_phone(phone: str | None) -> bool:
+    """Phones the app saved itself are normalised to +251…; anything else is a placeholder (e.g. TBA-001)."""
+    return bool(phone) and phone.startswith("+")
+
+
+@router.post("/guardians/{guardian_id}/merge", response_model=GuardianOut)
+async def merge_guardians(
+    guardian_id: int,
+    payload: GuardianMergeIn,
+    db: AsyncSession = Depends(get_db_session),
+    club: Club = Depends(get_club),
+    user: AppUser = Depends(get_current_user),
+) -> GuardianOut:
+    """Move another family's kids, fee payments and uniform purchases into this family, then remove it.
+
+    This family keeps its name and phone. If its phone is only a placeholder, it takes the other
+    family's real phone; otherwise a different real phone is kept as the second number when that is free.
+    """
+    if payload.source_id == guardian_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Choose a different family to merge")
+    target = await get_owned(db, Guardian, guardian_id, club, "Parent")
+    source = await get_owned(db, Guardian, payload.source_id, club, "Parent")
+    source_name, source_phone, source_alt, source_notes = source.name, source.phone, source.phone_alt, source.notes
+
+    moved = await db.scalar(select(func.count()).select_from(Student).where(Student.club_id == club.id, Student.guardian_id == source.id))
+    for model in (Student, FeePayment, UniformSale):
+        await db.execute(
+            update(model)
+            .where(model.club_id == club.id, model.guardian_id == source.id)
+            .values(guardian_id=target.id)
+            .execution_options(synchronize_session=False)
+        )
+    # A plain DELETE (not session.delete) so no relationship is loaded or cascaded; it also frees the phone.
+    await db.execute(delete(Guardian).where(Guardian.club_id == club.id, Guardian.id == source.id).execution_options(synchronize_session=False))
+    db.expunge(source)
+
+    spare = [p for p in (source_phone, source_alt) if _is_real_phone(p) and p not in (target.phone, target.phone_alt)]
+    if spare and not _is_real_phone(target.phone):
+        target.phone = spare.pop(0)
+    if spare and not target.phone_alt:
+        target.phone_alt = spare.pop(0)
+    notes = [n for n in (target.notes, source_notes) if n]
+    target.notes = "\n".join(dict.fromkeys(notes)) or None
+
+    record_audit(db, user, "families_merged", "guardian", target.id,
+                 f"Merged {source_name} into {target.name}", {"from": payload.source_id, "kids_moved": moved}, club_id=club.id)
+    target_id = target.id
+    await db.commit()
+    return await _guardian_out(db, target_id, club)
 
 
 # ----- Kids -------------------------------------------------------------------------

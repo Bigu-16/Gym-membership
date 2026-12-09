@@ -65,8 +65,8 @@ async def main() -> None:
 
     # Tenant 2: the taekwondo club.
     async with SessionLocal() as db:
-        club = new_club("Taekwondo Club", "ቴኳንዶ ክለብ", Decimal("1200"))
-        club.uniform_price = Decimal("1500")
+        club = new_club("Taekwondo Club", "ቴኳንዶ ክለብ", Decimal("2000"))
+        club.uniform_price = Decimal("2500")
         db.add(club)
         await db.flush()
         bind_tenant(db, club.id)
@@ -111,11 +111,11 @@ async def main() -> None:
                 await db.flush()
                 all_kids.append(kid)
                 method = methods[kid_index % len(methods)]
-                db.add(FeePayment(club_id=club.id, student_id=kid.id, guardian_id=guardian.id, receipt_no=receipt, amount=Decimal("1200"),
+                db.add(FeePayment(club_id=club.id, student_id=kid.id, guardian_id=guardian.id, receipt_no=receipt, amount=Decimal("2000"),
                                   method=method, reference=None if method == FeeMethod.cash else f"TX{kid.id:05d}",
                                   months=1, paid_on=start, period_start=start, period_end=expiry))
                 if kid_index % 3 == 0:
-                    db.add(UniformSale(club_id=club.id, size_id=sizes[size].id, quantity=1, unit_price=Decimal("1500"), method=method,
+                    db.add(UniformSale(club_id=club.id, size_id=sizes[size].id, quantity=1, unit_price=Decimal("2500"), method=method,
                                        sold_on=start, student_id=kid.id, guardian_id=guardian.id, receipt_no=receipt))
                 kid_index += 1
         # One kid enrolled but never paid, and a walk-in uniform buyer.
@@ -123,7 +123,7 @@ async def main() -> None:
         db.add(g)
         await db.flush()
         db.add(Student(club_id=club.id, guardian_id=g.id, slot_id=slots[0].id, name="Feven Kebede", age=7, uniform_size="60", joined_on=today, is_active=True))
-        db.add(UniformSale(club_id=club.id, size_id=sizes["70"].id, quantity=1, unit_price=Decimal("1500"), method=FeeMethod.telebirr,
+        db.add(UniformSale(club_id=club.id, size_id=sizes["70"].id, quantity=1, unit_price=Decimal("2500"), method=FeeMethod.telebirr,
                            sold_on=today - timedelta(days=3), buyer_name="Walk-in parent", buyer_phone="+251900112233"))
 
         # Six weeks of attendance with a few habitual absentees.

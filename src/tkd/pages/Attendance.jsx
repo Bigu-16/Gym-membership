@@ -77,16 +77,17 @@ export default function Attendance({ params }) {
       {/* Class: equal-size choices in a grid */}
       <fieldset className="mb-6">
         <legend className="mb-2 font-semibold text-ink">{t('attendance.chooseClass')}</legend>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="flex flex-wrap gap-2">
           {activeSlots.map((s) => {
             const runs = runningSlots.some((r) => r.id === s.id);
             const selected = s.id === slotId;
             return (
               <button key={s.id} type="button" aria-pressed={selected} onClick={() => setSlotId(s.id)}
-                className={clsx('flex min-h-[64px] flex-col justify-center rounded-xl border px-4 py-2 text-left transition-colors',
-                  selected ? 'border-brand bg-tint text-brand outline outline-1 outline-brand' : 'border-line-soft bg-white text-ink hover:border-brand')}>
-                <span className="font-semibold">{formatSlot(s)}</span>
-                <span className="text-[0.9rem] text-muted">{runs ? slotHint(s) : t('attendance.notThisDay')}</span>
+                title={runs ? slotHint(s) : t('attendance.notThisDay')}
+                className={clsx('inline-flex min-h-[44px] items-center rounded-full border px-4 font-semibold tabular-nums transition-colors',
+                  selected ? 'border-brand bg-brand text-white' : 'border-line bg-white hover:border-brand',
+                  !selected && (runs ? 'text-ink' : 'text-muted'))}>
+                {formatSlot(s)}
               </button>
             );
           })}
@@ -94,7 +95,6 @@ export default function Attendance({ params }) {
       </fieldset>
 
       <div className="mb-6 flex flex-col gap-4 empty:hidden">
-        {register.data && !register.data.is_class_day ? <Notice tone="warn">{t('attendance.notClassDay')}</Notice> : null}
         {isFuture ? <Notice tone="warn">{t('attendance.future')}</Notice> : null}
         <ErrorNote error={register.error} onRetry={register.reload} />
         {register.loading && !register.data ? <Loading /> : null}
@@ -136,9 +136,9 @@ export default function Attendance({ params }) {
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-semibold text-ink">{row.name}</span>
-                      <span className="block text-[0.9rem] text-muted">
-                        {on ? t('attendance.present') : register.data.saved ? t('attendance.absent') : t('attendance.tapToMark')}
-                      </span>
+                      {on || register.data.saved ? (
+                        <span className="block text-[0.9rem] text-muted">{on ? t('attendance.present') : t('attendance.absent')}</span>
+                      ) : null}
                     </span>
                     {row.expiry_status !== 'active' ? <StatusBadge status={row.expiry_status} daysLeft={row.days_left} /> : <span />}
                   </button>

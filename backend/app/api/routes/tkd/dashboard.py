@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -100,6 +100,25 @@ async def dashboard(db: AsyncSession = Depends(get_db_session), club: Club = Dep
     )).all()
     present_4w = sum(1 for s in four_weeks if s == AttendanceStatus.present)
 
+    # Attendance at a glance: today if classes run today, otherwise the last day a register was saved.
+    last_day = today if is_class_day(club, today) else await db.scalar(
+        select(func.max(Attendance.class_date)).where(Attendance.club_id == club.id, Attendance.class_date <= today)
+    )
+    last_class = None
+    if last_day is not None:
+        day_slots = {sid for sid, slot in slots.items() if slot_runs_on(club, slot, last_day)}
+        present = await db.scalar(select(func.count()).select_from(Attendance).where(
+            Attendance.club_id == club.id, Attendance.class_date == last_day, Attendance.status == AttendanceStatus.present))
+        last_class = {
+            "date": last_day.isoformat(),
+            "present": present or 0,
+            "total": sum(1 for o in outs if o.slot_id in day_slots and o.joined_on <= last_day),
+        }
+
+    # Kids with at least one training-fee payment recorded this month.
+    paid_month = await db.scalar(select(func.count(func.distinct(FeePayment.student_id))).where(
+        FeePayment.club_id == club.id, FeePayment.paid_on >= month_start, FeePayment.paid_on <= today))
+
     setup = []
     if club.monthly_fee == 0:
         setup.append("monthly_fee")
@@ -124,6 +143,8 @@ async def dashboard(db: AsyncSession = Depends(get_db_session), club: Club = Dep
         },
         "attention": [a.model_dump(mode="json") for a in attention[:25]],
         "low_stock": low_stock,
+        "last_class": last_class,
+        "paid_month": paid_month or 0,
         "attendance_rate_4w": round(present_4w / len(four_weeks), 3) if four_weeks else None,
         "money_month": await _money(db, club, month_start, today),
         "setup_needed": setup,

@@ -100,6 +100,7 @@ export const api = {
   guardian: (id) => request(`/tkd/guardians/${id}`),
   guardianByPhone: (phone) => request('/tkd/guardians/by-phone', { query: { phone } }),
   updateGuardian: (id, body) => request(`/tkd/guardians/${id}`, { method: 'PATCH', body }),
+  mergeGuardian: (id, sourceId) => request(`/tkd/guardians/${id}/merge`, { method: 'POST', body: { source_id: sourceId } }),
   enrol: (body) => request('/tkd/enrolments', { method: 'POST', body }),
   renew: (body) => request('/tkd/fees/renew', { method: 'POST', body }),
   fees: (query) => request('/tkd/fees', { query }),

@@ -5,6 +5,7 @@ import { useApp } from '../lib/appContext';
 import { navigate } from '../lib/router';
 import { useUnsavedWork } from '../lib/unsaved';
 import { todayKey } from '../lib/dates';
+import { displayPhone, hasRealPhone } from '../lib/phone';
 import { useI18n } from '../i18n/context';
 import { Button, Card, Checkbox, ChoiceGroup, ErrorNote, Field, IconButton, Input, Notice, PageHeader, Select, Textarea } from '../ui/kit';
 import { DateField, MethodPicker, SlotText } from '../ui/shared';
@@ -126,7 +127,7 @@ export default function Enrol({ params }) {
         <h2 id="enrol-step1" className="mb-4 text-base font-semibold text-ink">{t('enrol.step1')}</h2>
         {existing ? (
           <Notice icon={Users} tone="ok">
-            <p className="font-semibold">{t('enrol.joiningFamily', { name: existing.name, phone: existing.phone })}</p>
+            <p className="font-semibold">{t('enrol.joiningFamily', { name: existing.name })}{hasRealPhone(existing.phone) ? ` · ${displayPhone(existing.phone)}` : ''}</p>
             {existing.students.length ? <p>{t('enrol.alreadyHas', { names: existing.students.map((s) => s.name).join(', ') })}</p> : null}
             <button type="button" className="mt-1 min-h-[44px] font-semibold underline" onClick={() => { setExisting(null); navigate('/enrol'); }}>
               {t('enrol.differentParent')}
@@ -276,7 +277,7 @@ function Receipt({ result, onAnother }) {
           </div>
           <p className="text-right text-muted">{formatDate(result.payments[0]?.paid_on)}</p>
         </div>
-        <p className="mt-3"><span className="font-semibold">{t('enrol.parentName')}:</span> {g.name} · {g.phone}</p>
+        <p className="mt-3"><span className="font-semibold">{t('enrol.parentName')}:</span> {[g.name, displayPhone(g.phone)].filter(Boolean).join(" · ")}</p>
         <table className="mt-4 w-full text-left">
           <thead><tr className="text-muted">
             <th scope="col" className="py-1">{t('students.col.kid')}</th>

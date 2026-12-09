@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 backend/AGENTS.md
 AGENTS.md
+
+# Real club data kept on this computer only (kids' names)
+backend/local/

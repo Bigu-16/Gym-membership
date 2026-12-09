@@ -21,6 +21,11 @@ class GuardianUpdate(BaseModel):
     notes: OptionalText = None
 
 
+class GuardianMergeIn(BaseModel):
+    # The family to fold into this one; it is removed afterwards.
+    source_id: int
+
+
 class StudentIn(BaseModel):
     name: PersonName
     age: int | None = Field(default=None, ge=2, le=80)

@@ -7,7 +7,7 @@ import { useAsync } from '../lib/useAsync';
 import { todayKey } from '../lib/dates';
 import { useI18n } from '../i18n/context';
 import { useToast } from '../ui/toastContext';
-import { Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorNote, Field, Input, Loading, PageHeader, Stat, TabPanel, Tabs } from '../ui/kit';
+import { Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorNote, Field, Input, Loading, PageHeader, Stat, StatRow, TabPanel, Tabs } from '../ui/kit';
 import { DateField, SellDialog } from '../ui/shared';
 
 export default function Uniforms({ params }) {
@@ -32,11 +32,11 @@ export default function Uniforms({ params }) {
           </>
         )}
       />
-      <section aria-label={t('uniforms.summary')} className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stat label={t('uniforms.ordered')} value={formatNumber(totals.pending)} hint={t('uniforms.orderedHint')} />
-        <Stat label={t('uniforms.inStock')} value={formatNumber(totals.stock)} hint={t('uniforms.inStockHint')} />
-        <Stat label={t('uniforms.sold')} value={formatNumber(totals.sold)} hint={t('uniforms.soldHint')} />
-      </section>
+      <StatRow label={t('uniforms.summary')}>
+        <Stat label={t('uniforms.ordered')} value={formatNumber(totals.pending)} />
+        <Stat label={t('uniforms.inStock')} value={formatNumber(totals.stock)} />
+        <Stat label={t('uniforms.sold')} value={formatNumber(totals.sold)} />
+      </StatRow>
 
       <Tabs label={t('uniforms.title')} value={tab} onChange={setTab}
         tabs={[{ value: 'stock', label: t('uniforms.tabStock') }, { value: 'orders', label: t('uniforms.tabOrders') }, { value: 'sales', label: t('uniforms.tabSales') }]} />
@@ -90,7 +90,7 @@ function StockTable({ sizes, onCount, onEdit }) {
                 </span>
               </td>
               <td className="px-4 py-3 text-right tabular-nums">{s.sold}</td>
-              <td className="px-4 py-3 tabular-nums">{formatMoney(s.effective_price)}{s.price === null ? <span className="block text-[0.9rem] text-muted">{t('uniforms.branchPrice')}</span> : null}</td>
+              <td className="px-4 py-3 tabular-nums">{formatMoney(s.effective_price)}</td>
               <td className="px-4 py-3">
                 <div className="flex gap-1 whitespace-nowrap">
                   <Button size="sm" variant="ghost" icon={ClipboardCheck} onClick={() => onCount(s)}>{t('uniforms.count')}</Button>

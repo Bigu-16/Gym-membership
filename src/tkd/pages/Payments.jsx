@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { useApp } from '../lib/appContext';
 import { useAsync } from '../lib/useAsync';
 import { useI18n } from '../i18n/context';
-import { Card, ErrorNote, Loading, PageHeader, Stat } from '../ui/kit';
+import { Card, ErrorNote, Loading, PageHeader, Stat, StatRow } from '../ui/kit';
 import { METHODS } from '../lib/constants';
 import { RangePicker } from '../ui/RangePicker';
 import { PRESETS } from '../lib/ranges';
@@ -33,11 +33,11 @@ export default function Payments() {
       {data.loading && !data.data ? <Loading /> : null}
       {data.data ? (
         <>
-          <section aria-label={t('payments.totals')} className="mb-6 grid gap-4 sm:grid-cols-3">
+          <StatRow label={t('payments.totals')}>
             <Stat label={t('payments.total')} value={formatMoney(data.data.money.total)} />
             <Stat label={t('payments.fees')} value={formatMoney(data.data.money.fees)} hint={t('payments.feeCount', { count: data.data.money.fee_payments, n: data.data.money.fee_payments })} />
             <Stat label={t('payments.uniforms')} value={formatMoney(data.data.money.uniforms)} hint={t('uniforms.pieces', { count: data.data.money.uniforms_sold, n: data.data.money.uniforms_sold })} />
-          </section>
+          </StatRow>
 
           <Card title={t('payments.byMethod')} className="mb-6">
             <div className="overflow-x-auto">
