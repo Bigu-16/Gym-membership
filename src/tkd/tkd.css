@@ -110,6 +110,20 @@ html[lang='am'] body {
   outline-color: #f5b700;
 }
 
+/* Text fields show focus on the field itself: the border turns blue and doubles in
+   thickness (inset shadow, so nothing shifts) instead of a ring floating around it. */
+.tkd-field.tkd-field:focus,
+.tkd-field.tkd-field:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+.tkd-field.tkd-field[aria-invalid='true']:focus,
+.tkd-field.tkd-field[aria-invalid='true']:focus-visible {
+  border-color: var(--crit-strong);
+  box-shadow: inset 0 0 0 1px var(--crit-strong);
+}
+
 input[type='date'],
 input[type='time'] {
   font-family: inherit;

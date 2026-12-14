@@ -81,7 +81,7 @@ export function Field({ label, hint, error, required, optional, children, classN
   );
 }
 
-const CONTROL = 'min-h-[48px] w-full rounded-xl border border-line bg-white px-4 text-base text-ink transition-colors placeholder:text-muted hover:border-ink focus:border-brand aria-[invalid=true]:border-2 aria-[invalid=true]:border-crit-strong';
+const CONTROL = 'tkd-field min-h-[48px] w-full rounded-xl border border-line bg-white px-4 text-base text-ink transition-[border-color,box-shadow] placeholder:text-muted hover:border-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-crit-strong';
 
 export const Input = ({ className, ...props }) => <input className={clsx(CONTROL, className)} {...props} />;
 export const Select = ({ className, children, ...props }) => (
